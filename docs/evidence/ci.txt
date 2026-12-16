@@ -1,0 +1,74 @@
+restaurant job 153763212505
+2026-12-16T20:14:08.3100340Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:57.4662365Z PASS tests/restaurant.integration.test.ts (5.555 s)
+2026-12-16T20:14:58.6335292Z PASS tests/restaurant.unit.test.ts
+2026-12-16T20:14:59.8770356Z PASS tests/mock.unit.test.ts
+2026-12-16T20:15:01.5899494Z PASS tests/receipt.integration.test.ts
+2026-12-16T20:15:01.9229104Z PASS tests/tenth.mock.test.ts
+2026-12-16T20:15:02.1156072Z PASS tests/fourth.mock.test.ts
+2026-12-16T20:15:02.3393485Z PASS tests/ninth.mock.test.ts
+2026-12-16T20:15:02.5497711Z PASS tests/another.mock.test.ts
+2026-12-16T20:15:02.8045371Z PASS tests/seventh.mock.test.ts
+2026-12-16T20:15:13.0640052Z PASS tests/eighth.mock.test.ts (10.249 s)
+2026-12-16T20:15:23.3289089Z PASS tests/fifth.mock.test.ts (10.256 s)
+2026-12-16T20:15:23.6314904Z PASS tests/sixth.mock.test.ts
+2026-12-16T20:15:33.8494270Z PASS tests/third.mock.test.ts (10.208 s)
+2026-12-16T20:15:35.2101519Z PASS tests/transport.integration.test.ts
+2026-12-16T20:15:35.4645342Z PASS tests/eleventh.mock.test.ts
+2026-12-16T20:15:35.7406652Z PASS tests/observe.test.ts
+2026-12-16T20:15:35.7524510Z All files             |    80.5 |    74.65 |    75.6 |   82.21 |                                                                                                            
+2026-12-16T20:15:35.7762303Z Test Suites: 16 passed, 16 total
+2026-12-16T20:15:35.7762763Z Tests:       128 passed, 128 total
+2026-12-16T20:15:36.6857589Z PASS publisher killed before confirm, lease retained
+2026-12-16T20:15:37.4250498Z PASS consumer killed after commit, redelivery preserved one effect
+2026-12-16T20:15:40.4353210Z PASS pool exhaustion bounded and recovered
+2026-12-16T20:15:40.8379489Z 1 moderate severity vulnerability
+
+rider job 153763212845
+2026-12-16T20:14:07.2942835Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:46.6552673Z PASS tests/rider.test.ts
+2026-12-16T20:14:48.3577038Z PASS tests/transport.integration.test.ts
+2026-12-16T20:14:48.7250852Z PASS tests/observe.test.ts
+2026-12-16T20:14:48.7401562Z All files                |    82.5 |    74.28 |   71.42 |   84.09 |                                                                 
+2026-12-16T20:14:48.7598930Z Test Suites: 3 passed, 3 total
+2026-12-16T20:14:48.7600823Z Tests:       19 passed, 19 total
+2026-12-16T20:14:49.5532661Z 1 moderate severity vulnerability
+
+auth job 153763212487
+2026-12-16T20:14:06.8655276Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:58.4889239Z PASS tests/auth.unit.test.ts (20.812 s)
+2026-12-16T20:15:02.3193923Z PASS tests/auth.integration.test.ts
+2026-12-16T20:15:03.8288750Z PASS tests/observe.test.ts
+2026-12-16T20:15:03.8422233Z All files         |   82.51 |    76.31 |      75 |    85.8 |                   
+2026-12-16T20:15:03.8567559Z Test Suites: 3 passed, 3 total
+2026-12-16T20:15:03.8568558Z Tests:       24 passed, 24 total
+2026-12-16T20:15:05.0126450Z 6 moderate severity vulnerabilities
+
+admin job 153763212184
+2026-12-16T20:14:06.4728288Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:38.0360821Z PASS tests/admin.test.ts
+2026-12-16T20:14:38.2756405Z PASS tests/observe.test.ts
+2026-12-16T20:14:38.2970039Z All files        |   96.59 |    80.95 |     100 |   96.38 |                   
+2026-12-16T20:14:38.3076100Z Test Suites: 2 passed, 2 total
+2026-12-16T20:14:38.3076940Z Tests:       9 passed, 9 total
+2026-12-16T20:14:38.8567866Z 1 moderate severity vulnerability
+
+realtime job 153763212339
+2026-12-16T20:14:09.4790761Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:34.0126278Z PASS tests/realtime.test.ts
+2026-12-16T20:14:34.3516794Z PASS tests/observe.test.ts
+2026-12-16T20:14:34.3669690Z All files     |     100 |    81.81 |     100 |     100 |                   
+2026-12-16T20:14:34.3732151Z Test Suites: 2 passed, 2 total
+2026-12-16T20:14:34.3732650Z Tests:       4 passed, 4 total
+2026-12-16T20:14:34.8114567Z 1 moderate severity vulnerability
+
+utils job 153763212558
+2026-12-16T20:14:06.3622504Z 3bd59ad04a45015eef1a066db20e6509a2a68916
+2026-12-16T20:14:32.3920025Z PASS tests/payment.test.ts
+2026-12-16T20:14:32.6938040Z PASS tests/checkout.test.ts
+2026-12-16T20:14:33.0101284Z PASS tests/webhook.test.ts
+2026-12-16T20:14:33.2807048Z PASS tests/observe.test.ts
+2026-12-16T20:14:33.2948003Z All files           |   89.54 |    78.76 |     100 |   89.18 |                                                             
+2026-12-16T20:14:33.3081980Z Test Suites: 4 passed, 4 total
+2026-12-16T20:14:33.3082853Z Tests:       16 passed, 16 total
+2026-12-16T20:14:34.0306743Z found 0 vulnerabilities

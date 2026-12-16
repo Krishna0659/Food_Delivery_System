@@ -27,4 +27,23 @@ Source 31e58d0b3ba23ab7713eef6d5fac1d85e85146dc. Paths relative to services/ unl
 |F19|Medium|restaurant/src/controllers/order.ts:212-220,327-333, restaurant/src/models/Order.ts:141-151|Unbounded history and TTL only|Compound indexes and stable cursors|Explain scans on seeded data|
 |F20|High|utils/src/index.ts:17-18, realtime/src/routes/internal.ts:13-22|Large request limit and unrestricted internal event names|Separate upload budget and validate payloads|Oversize and unknown event tests|
 
-Treat historical environment files as sensitive. Rotate any previously tracked credentials outside this branch. No credentials inspected or reproduced. No production connection needed.
+Treat historical environment files as sensitive. Rotate any previously tracked credentials outside this branch. The environment files were untracked on the development branch. No production connection needed.
+
+## Follow-up evidence
+
+The unmodified checkout failed before four services reached assertions. [Intermediate CI](https://github.com/Krishna0659/Food_Delivery_System/actions/runs/49885685461) reproduced eight auth integration failures under one setup hook and one pending-order rider request that never returned. The auth error surfaced as missing driver metadata after removing nested connection retries. MongoDB documents the Jest runtime adapter problem in [NODE-7832](https://jira.mongodb.org/browse/NODE-7832). The tests supply the OS adapter explicitly. Node 24 with its bundled npm accepted the auth lock, and a later lock refresh upgraded the driver. The rider handler now rejects invalid state and identity.
+
+[Verified CI](https://github.com/Krishna0659/Food_Delivery_System/actions/runs/49893148601) compiled all services, built the frontend and passed 199 Jest tests without forceExit. The original line references above describe the starting revision. The browser also previously exposed a service key through frontend/src/components/RiderOrderMap.tsx:91-101. The new location route authenticates the caller, checks the active order and derives the room on the server. Rotate previously distributed keys. No rotation or history rewrite was performed.
+
+## Final service verification
+
+[CI run 49894241475](https://github.com/Krishna0659/Food_Delivery_System/actions/runs/49894241475) on 3bd59ad04a45015eef1a066db20e6509a2a68916 passed all seven jobs after the additional rider-inbox replay test. The [sanitized extracts](evidence/ci.txt) retain the test counts, coverage and dependency scan summaries. The production audit gate fails on high and critical issues. Moderate findings remain. Development dependencies and the frontend require separate remediation.
+
+|Service|Passed Jest tests|Lines|
+|---|---:|---:|
+|restaurant|128|82.21%|
+|rider|19|84.09%|
+|auth|24|85.8%|
+|admin|9|96.38%|
+|realtime|4|100%|
+|utils|16|89.18%|

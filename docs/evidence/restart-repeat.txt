@@ -1,0 +1,90 @@
+2026-12-16T20:09:51.7333115Z 986f598ea468d79f8fb0ee22f50c7ee77f2c6867
+2026-12-16T20:09:56.4300380Z 986f598ea468d79f8fb0ee22f50c7ee77f2c6867
+2026-12-16T20:09:56.4337604Z CPU(s):                                  4
+2026-12-16T20:09:56.4338065Z Model name:                              Intel(R) Xeon(R) 6975P-C
+2026-12-16T20:09:56.4381957Z Mem:           15700         801       14439          44         774       14899
+2026-12-16T20:09:56.4382715Z restaurant replicas=2 fixtures=10 profile=recovery
+2026-12-16T20:11:07.9432693Z {"count":10,"keys":1,"documents":1}
+2026-12-16T20:11:15.2325334Z foodflow-lab-restaurant-1 45.97% 56.43MiB / 384MiB
+2026-12-16T20:11:15.2325948Z foodflow-lab-restaurant-2 50.88% 59.94MiB / 384MiB
+2026-12-16T20:11:16.2482843Z order_ready	0	0
+2026-12-16T20:11:16.2486952Z payment_event	0	0
+2026-12-16T20:11:23.7501763Z foodflow-lab-restaurant-1 47.93% 59.89MiB / 384MiB
+2026-12-16T20:11:23.7502257Z foodflow-lab-restaurant-2 51.41% 62.55MiB / 384MiB
+2026-12-16T20:11:24.4546958Z order_ready	0	0
+2026-12-16T20:11:24.4547794Z payment_event	0	0
+2026-12-16T20:11:31.7352644Z foodflow-lab-restaurant-1 48.78% 60.21MiB / 384MiB
+2026-12-16T20:11:31.7465374Z foodflow-lab-restaurant-2 49.20% 65.27MiB / 384MiB
+2026-12-16T20:11:32.7289236Z order_ready	0	0
+2026-12-16T20:11:32.7290349Z payment_event	0	0
+2026-12-16T20:11:39.9719285Z foodflow-lab-restaurant-1 22.03% 49.76MiB / 384MiB
+2026-12-16T20:11:39.9719627Z foodflow-lab-restaurant-2 49.37% 65.84MiB / 384MiB
+2026-12-16T20:11:40.6995967Z order_ready	0	1
+2026-12-16T20:11:40.6998422Z payment_event	0	1
+2026-12-16T20:11:47.9042546Z foodflow-lab-restaurant-1 43.58% 54.51MiB / 384MiB
+2026-12-16T20:11:47.9043256Z foodflow-lab-restaurant-2 50.42% 66.88MiB / 384MiB
+2026-12-16T20:11:48.7092931Z order_ready	0	0
+2026-12-16T20:11:48.7093539Z payment_event	0	0
+2026-12-16T20:11:55.9272944Z foodflow-lab-restaurant-1 45.78% 58.09MiB / 384MiB
+2026-12-16T20:11:55.9273293Z foodflow-lab-restaurant-2 51.08% 66.87MiB / 384MiB
+2026-12-16T20:11:56.6793543Z order_ready	0	0
+2026-12-16T20:11:56.6794406Z payment_event	0	0
+2026-12-16T20:12:03.8991006Z foodflow-lab-restaurant-1 39.68% 60.06MiB / 384MiB
+2026-12-16T20:12:03.8991539Z foodflow-lab-restaurant-2 48.75% 67.12MiB / 384MiB
+2026-12-16T20:12:04.7021302Z order_ready	0	1
+2026-12-16T20:12:04.7021937Z payment_event	0	1
+2026-12-16T20:12:11.8888031Z foodflow-lab-restaurant-1 43.50% 60.98MiB / 384MiB
+2026-12-16T20:12:11.8888439Z foodflow-lab-restaurant-2 50.29% 85.59MiB / 384MiB
+2026-12-16T20:12:12.7913495Z order_ready	0	0
+2026-12-16T20:12:12.7914758Z payment_event	0	0
+2026-12-16T20:12:20.0636016Z foodflow-lab-restaurant-1 38.72% 61.29MiB / 384MiB
+2026-12-16T20:12:20.0637171Z foodflow-lab-restaurant-2 42.39% 68.11MiB / 384MiB
+2026-12-16T20:12:20.9656121Z order_ready	0	0
+2026-12-16T20:12:20.9657423Z payment_event	0	0
+2026-12-16T20:12:28.1997198Z foodflow-lab-restaurant-1 43.80% 59.87MiB / 384MiB
+2026-12-16T20:12:28.1997696Z foodflow-lab-restaurant-2 45.97% 79.93MiB / 384MiB
+2026-12-16T20:12:28.9995956Z order_ready	0	0
+2026-12-16T20:12:28.9996558Z payment_event	0	0
+2026-12-16T20:12:36.3724282Z foodflow-lab-restaurant-1 31.06% 61.09MiB / 384MiB
+2026-12-16T20:12:36.3724666Z foodflow-lab-restaurant-2 44.80% 69.73MiB / 384MiB
+2026-12-16T20:12:37.3320807Z order_ready	0	0
+2026-12-16T20:12:37.3321668Z payment_event	0	0
+2026-12-16T20:12:44.5809407Z foodflow-lab-restaurant-1 39.05% 62.08MiB / 384MiB
+2026-12-16T20:12:44.5809863Z foodflow-lab-restaurant-2 47.64% 79.65MiB / 384MiB
+2026-12-16T20:12:45.5596041Z order_ready	0	1
+2026-12-16T20:12:45.5598468Z payment_event	0	0
+2026-12-16T20:13:10.3088913Z     ✓ 'rate<0.01' rate=0.07%
+2026-12-16T20:13:10.3089899Z     ✓ 'count>0' count=1408
+2026-12-16T20:13:10.3090516Z     ✗ 'rate==1' rate=99.99%
+2026-12-16T20:13:10.3091145Z     ✗ 'rate==0' rate=0.00%
+2026-12-16T20:13:10.3091736Z     ✓ 'p(95)<5000' p(95)=1.21s
+2026-12-16T20:13:10.3092380Z     checks_total.......: 24727  205.236024/s
+2026-12-16T20:13:10.3092788Z     checks_succeeded...: 99.99% 24726 out of 24727
+2026-12-16T20:13:10.3093177Z     checks_failed......: 0.00%  1 out of 24727
+2026-12-16T20:13:10.3094064Z     assignment_ms..................: med=28.11ms  p(95)=111.71ms p(99)=182.28ms max=404.01ms
+2026-12-16T20:13:10.3094524Z     business_failed................: 0.07% 1 out of 1409
+2026-12-16T20:13:10.3094949Z     business_success...............: 1408  11.68651/s
+2026-12-16T20:13:10.3095394Z     cart_add_ms....................: med=12.39ms  p(95)=87.83ms  p(99)=137.8ms  max=235.74ms
+2026-12-16T20:13:10.3095975Z     cart_ms........................: med=8.48ms   p(95)=79.26ms  p(99)=135.56ms max=210.02ms
+2026-12-16T20:13:10.3096469Z     create_ms......................: med=28.11ms  p(95)=168.24ms p(99)=201.44ms max=398.77ms
+2026-12-16T20:13:10.3096943Z     delivery_ms....................: med=24.37ms  p(95)=104.56ms p(99)=187.86ms max=271.17ms
+2026-12-16T20:13:10.3097449Z     init_ms........................: med=8.04ms   p(95)=67.64ms  p(99)=94.09ms  max=157.47ms
+2026-12-16T20:13:10.3098230Z     payment_event_ms...............: med=477ms    p(95)=709ms    p(99)=923.34ms max=2.18s   
+2026-12-16T20:13:10.3098746Z     search_ms......................: med=6.86ms   p(95)=73.45ms  p(99)=95.09ms  max=179.25ms
+2026-12-16T20:13:10.3099286Z     verify_ms......................: med=20.67ms  p(95)=102.13ms p(99)=161.96ms max=203.63ms
+2026-12-16T20:13:10.3099772Z     workflow_ms....................: med=823ms    p(95)=1.21s    p(99)=1.54s    max=2.91s   
+2026-12-16T20:13:10.3100542Z     http_req_duration..............: med=11.73ms  p(95)=92.87ms  p(99)=167.58ms max=404.01ms
+2026-12-16T20:13:10.3101498Z     http_req_failed................: 0.00% 1 out of 24727
+2026-12-16T20:13:10.3101861Z     http_reqs......................: 24727 205.236024/s
+2026-12-16T20:13:10.3102574Z     iteration_duration.............: med=822.81ms p(95)=1.21s    p(99)=1.54s    max=2.91s   
+2026-12-16T20:13:10.3103000Z     iterations.....................: 1409  11.69481/s
+2026-12-16T20:13:10.3103496Z     vus............................: 10    min=10         max=10
+2026-12-16T20:13:10.3104075Z     vus_max........................: 10    min=10         max=10
+2026-12-16T20:13:10.3104618Z     data_received..................: 24 MB 195 kB/s
+2026-12-16T20:13:10.3104908Z     data_sent......................: 12 MB 101 kB/s
+2026-12-16T20:13:10.3105301Z running (2m00.5s), 00/10 VUs, 1409 complete and 0 interrupted iterations
+2026-12-16T20:13:13.0094660Z   count: 1408,
+2026-12-16T20:13:13.0095093Z   sent: 16896
+2026-12-16T20:13:23.2518683Z ##[error]Process completed with exit code 99.
+
+2026-12-16T20:11:34.2073129Z time="2026-12-16T20:11:34Z" level=error msg="GoError: cart_add status=502\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat call (file:///work/test.js:29:73(73))\n\tat default (file:///work/test.js:42:36(58))\n" executor=constant-vus scenario=default source=stacktrace
