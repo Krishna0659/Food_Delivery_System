@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken";
+import Restaurant from "../src/models/Restaurant";
 import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
@@ -55,4 +57,19 @@ test("concurrent assignments have one winner and stale pickup requests cannot de
   await put("update/status/rider",winner,"rider_assigned").expect(409);
   await put("update/status/rider",winner,"picked_up").expect(200);
   expect((await Order.findById(id))!.status).toBe("delivered");
+});
+
+test("seller cannot skip preparation or change another restaurant's order", async () => {
+  const rest = new mongoose.Types.ObjectId(), id = new mongoose.Types.ObjectId();
+  await Restaurant.collection.insertOne({ _id:rest, ownerId:"seller", autoLocation:{type:"Point",coordinates:[77,28]} });
+  await Order.collection.insertOne({_id:id,restaurantId:String(rest),userId:"buyer",paymentStatus:"paid",status:"placed"});
+  const change=(status:string, owner="seller")=>request(app).put("/api/order/"+id)
+    .set("Authorization","Bearer "+jwt.sign({user:{_id:owner,role:"seller"}},process.env.JWT_SEC!)).send({status});
+  await change("accepted","other").expect(401);
+  await change("ready_for_rider").expect(409);
+  for (const status of ["accepted","preparing","ready_for_rider"]) {
+    const res=await change(status).expect(200);
+    expect(res.body.order.status).toBe(status);
+  }
+  expect(await Outbox.countDocuments({"envelope.type":"ORDER_READY_FOR_RIDER"})).toBe(1);
 });

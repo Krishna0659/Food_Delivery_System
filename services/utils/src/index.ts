@@ -1,3 +1,5 @@
+import axios from "axios";
+import { observe } from "./observe.js";
 import { webhook } from "./controllers/payment.js";
 import express from "express";
 import dotenv from "dotenv";
@@ -7,10 +9,12 @@ import uploadRoutes from "./routes/cloudinary.js";
 import paymentRoutes from "./routes/payment.js";
 
 dotenv.config();
+axios.defaults.timeout = 5000;
 
 
 
 const app = express();
+observe(app);
 
 app.use(cors());
 app.post("/api/payment/stripe/webhook", express.raw({type:"application/json",limit:"128kb"}), webhook);

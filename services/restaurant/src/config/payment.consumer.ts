@@ -36,7 +36,7 @@ export async function applyPayment(event: Event) {
   if (event.type !== "PAYMENT_SUCCESS" || typeof event.data.orderId !== "string") throw Error("schema");
   await mongoose.connection.transaction(async session => {
     const receipt = await Receipt.findOne({ _id: event.id, orderId: event.data.orderId }).session(session);
-    if (!receipt) throw Error("unknown receipt");
+    if (!receipt?.orderId) throw Error("unknown receipt");
     if (receipt.applied) return;
     const order = await Order.findOneAndUpdate({ _id: receipt.orderId, status: "placed",
       paymentStatus: "pending", settling: true }, { $set: { paymentStatus: "paid", settling: false } },

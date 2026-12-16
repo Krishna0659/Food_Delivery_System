@@ -1,3 +1,5 @@
+import axios from "axios";
+import { observe } from "./observe.js";
 import mongoose from "mongoose";
 import express from "express";
 import dotenv from "dotenv";
@@ -6,11 +8,13 @@ import authRoute from "./routes/auth.js";
 import cors from "cors";
 
 dotenv.config();
+axios.defaults.timeout = 5000;
 await connectDB();
 
 
 
 const app = express();
+observe(app);
 
 app.use(cors());
 

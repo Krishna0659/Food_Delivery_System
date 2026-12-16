@@ -27,7 +27,8 @@ router.post("/location/:id", isAuth, async (req: AuthenticatedRequest, res) => {
   const { latitude, longitude } = req.body;
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
       Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return res.sendStatus(400);
-  const rider = await Rider.findOne({ userId: req.user?._id, isVerified: true });
+  if (!req.user) return res.sendStatus(401);
+  const rider = await Rider.findOne({ userId: req.user._id, isVerified: true });
   if (!rider) return res.sendStatus(403);
   const config = { timeout: 3000, headers: { "x-internal-key": process.env.INTERNAL_SERVICE_KEY } };
   const { data } = await axios.get(process.env.RESTAURANT_SERVICE + "/api/order/current/rider?riderId=" + rider._id, config);

@@ -56,6 +56,12 @@ services:
       test: ["CMD","rabbitmq-diagnostics","-q","check_running"]
       interval: 5s
       retries: 25
+  redis:
+    image: redis:7.4.2-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      retries: 15
   provider:
     image: node:24.20.0-alpine
     command: ["node","/provider.mjs"]
@@ -91,6 +97,7 @@ services:
     environment:
       <<: *env
       PORT: "5004"
+      REDIS_URL: redis://redis:6379
   rider:
     <<: *app
     build: ./services/rider

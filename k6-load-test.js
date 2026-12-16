@@ -38,7 +38,7 @@ export default function () {
     const session="cs_test_"+id;
     call("init","POST","payment/stripe/create",u.customer,{orderId:id},b=>b.url==="http://provider.invalid/"+session);
     const t=Date.now();
-    call("verify","POST","payment/stripe/verify",u.customer,{sessionId:session},b=>b.message==="Payment verified successfully");
+    call("verify","POST","payment/stripe/verify",u.customer,{sessionId:session},b=>b.message==="payment verified successfully");
     const read=()=>call("read","GET","order/"+id,u.customer,null,b=>b._id===id);
     while(read().paymentStatus!=="paid"){ if(Date.now()-t>10000) fail("payment deadline"); sleep(0.15); }
     paid.add(Date.now()-t);

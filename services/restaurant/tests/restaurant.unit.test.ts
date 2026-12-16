@@ -113,7 +113,6 @@ describe("Order state machine — updateOrderStatus (unit, mocked)", () => {
 
   beforeEach(() => jest.clearAllMocks());
 
-  const validTransitions = ["accepted", "preparing", "ready_for_rider"];
   const invalidTransitions = ["delivered", "picked_up", "rider_assigned", "cancelled", "placed"];
 
   invalidTransitions.forEach((status) => {
@@ -134,31 +133,7 @@ describe("Order state machine — updateOrderStatus (unit, mocked)", () => {
     });
   });
 
-  validTransitions.forEach((status) => {
-    it(`allows valid transition: "${status}"`, async () => {
-      const Order = (await import("../src/models/Order")).default;
-      const Restaurant = (await import("../src/models/Restaurant")).default;
-      const axios = (await import("axios")).default;
-
-      const orderCopy = { ...mockOrder, status: "placed" };
-      (Order.findById as jest.Mock).mockResolvedValue(orderCopy);
-      (Restaurant.findById as jest.Mock).mockResolvedValue(mockRestaurant);
-      (axios.post as jest.Mock).mockResolvedValue({});
-
-      const { updateOrderStatus } = await import("../src/controllers/order");
-      const user = makeUser({ _id: "user123", role: "seller" });
-      const req: any = {
-        user,
-        params: { orderId: mockOrder._id.toString() },
-        body: { status },
-      };
-      const res = mockRes();
-      await updateOrderStatus(req, res, next);
-      // Should NOT be 400
-      expect(res.status).not.toHaveBeenCalledWith(400);
-    });
-  });
-
+  // Successful transitions exercise the actual replica-set transaction in receipt.integration.test.ts.
   it("rejects status update when paymentStatus is 'pending'", async () => {
     const Order = (await import("../src/models/Order")).default;
     (Order.findById as jest.Mock).mockResolvedValue({ ...mockOrder, paymentStatus: "pending" });

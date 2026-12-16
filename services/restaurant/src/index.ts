@@ -1,3 +1,5 @@
+import axios from "axios";
+import { observe } from "./observe.js";
 import mongoose from "mongoose";
 import { relay } from "./config/order.publisher.js";
 import express from "express";
@@ -13,6 +15,7 @@ import { connectRabbitMQ, ready, stopBroker } from "./config/rabbitmq.js";
 import { applyPayment } from "./config/payment.consumer.js";
 
 dotenv.config();
+axios.defaults.timeout = 5000;
 await connectDB();
 if (!process.env.INTERNAL_SERVICE_KEY) throw Error("Missing internal key");
 const broker = connectRabbitMQ(process.env.PAYMENT_QUEUE!, applyPayment);
@@ -22,6 +25,7 @@ const worker = relay(abort.signal);
 
 
 const app = express();
+observe(app);
 
 app.use(cors());
 

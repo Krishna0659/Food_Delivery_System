@@ -1,3 +1,4 @@
+import { observe } from "./observe.js";
 import { connectDb } from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
@@ -7,6 +8,7 @@ import cors from "cors";
 dotenv.config();
 
 const app = express();
+observe(app);
 await connectDb();
 app.use(cors());
 app.get("/ready", (_,res) => res.sendStatus(200));

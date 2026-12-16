@@ -300,12 +300,12 @@ export const updateOrderStatus = TryCatch(
       });
     }
 
-    const from: Record<string, string[]> = {
+    const from: Record<string, Array<import("../models/Order.js").IOrder["status"]>> = {
       accepted: ["placed"], preparing: ["accepted"], ready_for_rider: ["preparing", "ready_for_rider"],
     };
     const updated = await mongoose.connection.transaction(async session => {
       const changed = await Order.findOneAndUpdate({ _id: order._id, paymentStatus: "paid",
-        status: { $in: from[status] } }, { $set: { status } }, { new: true, session });
+        status: { $in: from[status]! } }, { $set: { status } }, { new: true, session });
       if (!changed) return null;
       await enqueue(session, "socket", "order:update", {
         event: "order:update", room: "user:" + order.userId, payload: { orderId, status },
@@ -447,7 +447,7 @@ export const updateOrderStatusRider = TryCatch(async (req, res) => {
 
 export const cancel = TryCatch(async (req: AuthenticatedRequest, res) => {
   if (!req.user) return res.sendStatus(401);
-  const order = await Order.findOneAndUpdate({ _id: req.params.id, userId: req.user._id,
+  const order = await Order.findOneAndUpdate({ _id: String(req.params.id), userId: req.user._id,
     paymentStatus: "pending", status: "placed", settling: { $ne: true } },
     { $set: { status: "cancelled" }, $unset: { expiresAt: 1 } }, { new: true });
   res.sendStatus(order ? 200 : 409);

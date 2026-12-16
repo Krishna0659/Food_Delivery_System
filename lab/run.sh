@@ -11,8 +11,8 @@ lscpu | grep -E '^CPU\(s\)|Model name'
 free -m
 echo "restaurant replicas=${REPLICAS:-1} fixtures=${VUS:-1} profile=${PROFILE:-smoke}"
 dc up -d --build --scale restaurant="${REPLICAS:-1}" --wait --wait-timeout 180 || { dc logs setup; dc ps -a; exit 1; }
-dc exec -T restaurant node seed.mjs "${VUS:-1}"
-dc exec -T restaurant cat /tmp/fixtures.json >"$tmp/fixtures.json"
+dc exec -T --index 1 restaurant node seed.mjs "${VUS:-1}"
+dc exec -T --index 1 restaurant cat /tmp/fixtures.json >"$tmp/fixtures.json"
 cp k6-load-test.js "$tmp/test.js"
 docker run --rm --user "$(id -u):$(id -g)" --network foodflow-lab_default \
   -e PROFILE="${PROFILE:-smoke}" -e VUS="${VUS:-1}" -v "$tmp:/work:ro" \
