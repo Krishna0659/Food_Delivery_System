@@ -19,7 +19,13 @@ jobs:
             (
               cd "$dir"
               cp package-lock.json before.json
-              npm update --package-lock-only --ignore-scripts --no-audit --no-fund body-parser follow-redirects mongodb image-size multer engine.io ws cross-spawn mongoose express qs socket.io axios
+              case "$dir" in
+                services/restaurant|services/rider) npm pkg delete dependencies.datauri; npm pkg set dependencies.mongoose=9.13.6 ;;
+                services/admin) npm pkg set devDependencies.concurrently=9.2.1; npm pkg delete dependencies.concurrently ;;
+                services/realtime) npm pkg set 'dependencies.@socket.io/redis-adapter=8.3.0' dependencies.redis=5.10.0 overrides.ws=8.23.3 ;;
+              esac
+              npm update --package-lock-only --ignore-scripts --no-audit --no-fund body-parser follow-redirects mongodb image-size multer engine.io ws cross-spawn mongoose express qs socket.io axios shell-quote
+              npm install --ignore-scripts --package-lock-only --no-audit
               node -e '
                 const a=require("./before.json").packages,b=require("./package-lock.json").packages;
                 for (const p of new Set([...Object.keys(a),...Object.keys(b)])) {
