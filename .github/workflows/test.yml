@@ -2,6 +2,7 @@ name: CI — Test Suite
 
 on:
   push:
+    paths: ["services/**", "frontend/**", ".github/workflows/test.yml"]
     branches: [main, develop, 'engineering/foodflow-reliability-31e58d0']
   pull_request:
     branches: [main]

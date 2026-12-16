@@ -1,0 +1,15 @@
+name: FoodFlow isolated workflow
+on:
+  push:
+    branches: [engineering/foodflow-reliability-31e58d0]
+    paths: ['lab/**', 'compose.yaml', 'k6-load-test.js', '.github/workflows/lab.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: bash lab/run.sh

@@ -1,0 +1,112 @@
+name: foodflow-lab
+x-env: &env
+  NODE_ENV: test
+  DB_NAME: foodflow_test
+  MONGO_URI: mongodb://mongo:27017/foodflow_test?replicaSet=rs0
+  JWT_SEC: ${LAB_JWT:?generate a disposable JWT secret}
+  INTERNAL_SERVICE_KEY: ${LAB_INTERNAL:?generate a disposable service secret}
+  RABBITMQ_URL: amqp://lab:${LAB_BROKER:?generate a disposable broker password}@rabbit:5672?heartbeat=10
+  PAYMENT_QUEUE: payment_event
+  ORDER_READY_QUEUE: order_ready
+  RESTAURANT_SERVICE: http://restaurant:5001
+  UTILS_SERVICE: http://utils:5002
+  REALTIME_SERVICE: http://realtime:5004
+  FRONTEND_URL: http://localhost:5173
+x-app: &app
+  cpus: 0.5
+  mem_limit: 384m
+  init: true
+  restart: on-failure:3
+  stop_grace_period: 25s
+  depends_on:
+    setup: {condition: service_completed_successfully}
+    rabbit: {condition: service_healthy}
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 5s
+    timeout: 4s
+    retries: 20
+services:
+  mongo:
+    image: mongo:7.0.16
+    command: ["mongod","--replSet","rs0","--bind_ip_all"]
+    healthcheck:
+      test: ["CMD","mongosh","--quiet","--eval","db.adminCommand({ping:1})"]
+      interval: 5s
+      retries: 20
+  setup:
+    image: mongo:7.0.16
+    depends_on:
+      mongo: {condition: service_healthy}
+    entrypoint: ["mongosh","mongodb://mongo:27017/?directConnection=true","--quiet","--eval"]
+    command:
+      - |
+        if (!db.hello().setName) rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]})
+        assert.soon(()=>db.hello().isWritablePrimary, "no primary",60000)
+  rabbit:
+    image: rabbitmq:4.1.4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: lab
+      RABBITMQ_DEFAULT_PASS: ${LAB_BROKER}
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","check_running"]
+      interval: 5s
+      retries: 25
+  provider:
+    image: node:24.20.0-alpine
+    command: ["node","/provider.mjs"]
+    volumes: ["./lab/provider.mjs:/provider.mjs:ro"]
+  auth:
+    <<: *app
+    build: ./services/auth
+    environment:
+      <<: *env
+      PORT: "5000"
+  restaurant:
+    <<: *app
+    build: ./services/restaurant
+    environment:
+      <<: *env
+      PORT: "5001"
+    volumes: ["./lab/seed.mjs:/app/seed.mjs:ro"]
+  utils:
+    <<: *app
+    build: ./services/utils
+    environment:
+      <<: *env
+      PORT: "5002"
+      STRIPE_SECRET_KEY: sk_test_foodflow
+      RAZORPAY_KEY_ID: disabled
+      RAZORPAY_KEY_SECRET: disabled
+      CLOUD_NAME: disabled
+      CLOUD_API_KEY: disabled
+      CLOUD_SECRET_KEY: disabled
+  realtime:
+    <<: *app
+    build: ./services/realtime
+    environment:
+      <<: *env
+      PORT: "5004"
+  rider:
+    <<: *app
+    build: ./services/rider
+    environment:
+      <<: *env
+      PORT: "5005"
+  admin:
+    <<: *app
+    build: ./services/admin
+    environment:
+      <<: *env
+      PORT: "5006"
+  gateway:
+    image: nginx:1.28.0-alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./lab/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      auth: {condition: service_healthy}
+      restaurant: {condition: service_healthy}
+      utils: {condition: service_healthy}
+      realtime: {condition: service_healthy}
+      rider: {condition: service_healthy}
+      admin: {condition: service_healthy}
