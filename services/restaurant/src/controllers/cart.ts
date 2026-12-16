@@ -1,3 +1,4 @@
+import Menu from "../models/MenuItems.js";
 import mongoose from "mongoose";
 import { AuthenticatedRequest } from "../middlewares/isAuth.js";
 import TryCatch from "../middlewares/trycatch.js";
@@ -23,6 +24,8 @@ export const addToCart = TryCatch(async (req: AuthenticatedRequest, res) => {
     });
   }
 
+  if (!await Menu.exists({ _id:itemId, restaurantId, isAvailable:true }))
+    return res.status(409).json({message:"Item unavailable at this restaurant"});
   const cartFromDifferentRestaurant = await Cart.findOne({
     userId,
     restaurantId: { $ne: restaurantId },

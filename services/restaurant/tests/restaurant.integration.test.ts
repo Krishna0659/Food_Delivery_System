@@ -425,7 +425,14 @@ describe("Additional Menu/Address Coverage", () => {
     const res = await request(app).get("/api/address/all").set(authHeader(user));
     expect(res.status).toBe(200);
   });
-  it("address delete", async () => {
+  it("only the owning customer may delete the address", async () => {
+    const user = makeUser();
+    const address = await Address.create({ userId:user._id, mobile:1111111111,
+      formattedAddress:"Fixture",location:{type:"Point",coordinates:[77,28]} });
+    const path = "/api/address/" + address._id;
+    await request(app).delete(path).set(authHeader(makeUser())).expect(404);
+    await request(app).delete(path).set(authHeader(user)).expect(200);
+    expect(await Address.findById(address._id)).toBeNull();
   });
 });
 
@@ -437,7 +444,12 @@ describe('Order integration coverage', () => {
     const item = await MenuItems.create({ restaurantId: rest._id, name: 'I', price: 10, image: 'img' });
     const Cart = (await import('../src/models/Cart.js')).default;
     await Cart.create({ userId: user._id, restaurantId: rest._id, itemId: item._id, quauntity: 2 });
-    const res = await request(app).post('/api/order/new').set(authHeader(user)).send({ addressId: addr._id, paymentMethod: 'stripe' });
+    const checkout = () => request(app).post('/api/order/new').set(authHeader(user))
+      .set("Idempotency-Key","repeat-checkout").send({ addressId: addr._id, paymentMethod: 'stripe' });
+    const res = await checkout();
+    const repeated = await checkout().expect(200);
+    expect(repeated.body.orderId).toBe(res.body.orderId);
+    expect(await Cart.countDocuments({userId:user._id})).toBe(0);
     expect(res.status).toBe(200);
     expect(res.body.amount).toBe(76);
     

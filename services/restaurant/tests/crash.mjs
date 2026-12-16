@@ -57,7 +57,7 @@ async function killAt(phase) {
 }
 const conn=await amqp.connect(process.env.RABBITMQ_URL);
 const channel=await conn.createChannel();
-await channel.assertQueue(queue,{durable:true});
+for (const name of [queue,"crash.unused","crash.parent"]) await channel.assertQueue(name,{durable:true});
 try {
   assert.equal(await Outbox.countDocuments(),0);
   await Order.collection.insertOne({_id:id,restaurantId:"fixture",status:"placed",paymentStatus:"pending",settling:true});

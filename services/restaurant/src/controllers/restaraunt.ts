@@ -187,12 +187,16 @@ export const getNearbyRestaurant = TryCatch(async (req, res) => {
     });
   }
 
+  if (![latitude,longitude,radius].every(n=>Number.isFinite(Number(n))) ||
+      Math.abs(Number(latitude))>90 || Math.abs(Number(longitude))>180 ||
+      Number(radius)<1 || Number(radius)>50000 || typeof search !== "string" || search.length>80)
+    return res.status(400).json({message:"Invalid search parameters"});
   const query: any = {
     isVerified: true,
   };
 
   if (search && typeof search === "string") {
-    query.name = { $regex: search, $options: "i" };
+    query.name = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
   }
 
   const restaurants = await Restaurant.aggregate([

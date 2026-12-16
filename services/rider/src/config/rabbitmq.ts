@@ -56,7 +56,7 @@ export async function connectRabbitMQ(queue: string, handler: (event: Event) => 
       ch.on("error", () => {});
       ch.once("close", done);
       ch.on("return", msg => returns.add(msg.properties.messageId));
-      for (const name of [process.env.PAYMENT_QUEUE!, process.env.ORDER_READY_QUEUE!]) {
+      for (const name of new Set([queue,process.env.PAYMENT_QUEUE!,process.env.ORDER_READY_QUEUE!])) {
         await ch.assertQueue(name, { durable: true });
       }
       await ch.assertExchange(queue + ".dead", "direct", { durable: true });

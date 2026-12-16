@@ -25,6 +25,8 @@ export const createOrder = TryCatch(async (req: AuthenticatedRequest, res) => {
     });
   }
 
+  if (!["stripe","razorpay"].includes(paymentMethod) || typeof addressId !== "string" || !mongoose.isObjectIdOrHexString(addressId))
+    return res.sendStatus(400);
   const key = req.get("Idempotency-Key");
   if (key && !/^[a-zA-Z0-9_-]{1,96}$/.test(key)) return res.sendStatus(400);
   const checkoutKey = key ? user._id + ":" + key : undefined;
@@ -75,6 +77,11 @@ export const createOrder = TryCatch(async (req: AuthenticatedRequest, res) => {
     return res.status(400).json({ message: "Cart is empty" });
   }
 
+  if (cartItems.some(c=>!c.itemId || !c.itemId.isAvailable || !c.restaurantId ||
+      String(c.itemId.restaurantId)!==String(c.restaurantId._id) ||
+      String(c.restaurantId._id)!==String(cartItems[0]?.restaurantId?._id) ||
+      !Number.isSafeInteger(c.quauntity) || c.quauntity<1 || !Number.isFinite(c.itemId.price) || c.itemId.price<=0))
+    return res.status(409).json({message:"Cart contents have changed"});
   const firstCartItem = cartItems[0];
 
   if (!firstCartItem || !firstCartItem.restaurantId) {
@@ -138,6 +145,10 @@ export const createOrder = TryCatch(async (req: AuthenticatedRequest, res) => {
   const riderAmount = Math.ceil(distance) * 17;
 
   const order = await mongoose.connection.transaction(async session => {
+    if (checkoutKey) {
+      const existing = await Order.findOne({checkoutKey}).session(session);
+      if (existing) return existing.addressId === addressId && existing.paymentMethod === paymentMethod ? existing : null;
+    }
     const removed = await Cart.deleteMany({ userId: user._id, $or: cartItems.map(c => ({
       _id: c._id, quauntity: c.quauntity,
     })) }, { session });
@@ -171,6 +182,7 @@ export const createOrder = TryCatch(async (req: AuthenticatedRequest, res) => {
     return saved.save({ session });
   });
 
+  if (!order) return res.sendStatus(409);
   res.json({
     message: "Order created successfully",
     orderId: (order as any)._id.toString(),
