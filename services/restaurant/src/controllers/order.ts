@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { enqueue } from "../config/order.publisher.js";
 import { AuthenticatedRequest } from "../middlewares/isAuth.js";
@@ -192,6 +193,12 @@ export const fetchOrderForPayment = TryCatch(async (req, res) => {
     });
   }
 
+  if (req.get("x-checkout")) {
+    try {
+      const claims = jwt.verify((req.get("authorization") || "").replace(/^Bearer /, ""), process.env.JWT_SEC!) as jwt.JwtPayload;
+      if (claims.user?._id !== order.userId) return res.sendStatus(403);
+    } catch { return res.sendStatus(401); }
+  }
   if (order.paymentStatus !== "pending" || order.status !== "placed" || order.settling) {
     return res.status(400).json({
       message: "Order already paid",

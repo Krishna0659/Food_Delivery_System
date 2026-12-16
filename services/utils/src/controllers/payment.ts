@@ -6,16 +6,20 @@ import { publishPaymentSuccess } from "../config/payment.producer.js";
 
 export const createRazorpayOrder = async (req: Request, res: Response) => {
   const { orderId } = req.body;
+    if (typeof orderId !== "string" || !/^[a-f0-9]{24}$/.test(orderId)) return res.sendStatus(400);
 
   const { data } = await axios.get(
     `${process.env.RESTAURANT_SERVICE}/api/order/payment/${orderId}`,
     {
-      headers: {
+      timeout: 4000, headers: {
+        authorization: req.get("authorization") || "",
+        "x-checkout": "1",
         "x-internal-key": process.env.INTERNAL_SERVICE_KEY,
       },
     }
   );
 
+  if (data.paymentMethod !== "razorpay") return res.sendStatus(409);
   const razorpayOrder = await razorpay.orders.create({
     amount: Math.round(data.amount * 100),
     currency: "INR",
@@ -72,21 +76,29 @@ dotenv.config();
 
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  timeout: 5000, maxNetworkRetries: 0,
+  ...(process.env.NODE_ENV === "test" && process.env.STRIPE_SECRET_KEY === "sk_test_foodflow"
+    ? { host: "provider", port: 8081, protocol: "http" as const } : {}),
+});
 
 export const payWithStripe = async (req: Request, res: Response) => {
   try {
     const { orderId } = req.body;
+    if (typeof orderId !== "string" || !/^[a-f0-9]{24}$/.test(orderId)) return res.sendStatus(400);
 
     const { data } = await axios.get(
       `${process.env.RESTAURANT_SERVICE}/api/order/payment/${orderId}`,
       {
-        headers: {
+        timeout: 4000, headers: {
+        authorization: req.get("authorization") || "",
+        "x-checkout": "1",
           "x-internal-key": process.env.INTERNAL_SERVICE_KEY,
         },
       }
     );
 
+    if (data.paymentMethod !== "stripe") return res.sendStatus(409);
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
@@ -110,7 +122,7 @@ export const payWithStripe = async (req: Request, res: Response) => {
 
       success_url: `${process.env.FRONTEND_URL}/ordersuccess?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.FRONTEND_URL}/checkout`,
-    });
+    }, { idempotencyKey: "checkout-" + orderId });
 
     res.json({
       url: session.url,
@@ -156,4 +168,20 @@ export const verifyStripe = async (req: Request, res: Response) => {
       message: "stripe payment failed",
     });
   }
+};
+
+export const webhook = async (req: Request, res: Response) => {
+  if (!process.env.STRIPE_WEBHOOK_SECRET) return res.sendStatus(503);
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, req.get("stripe-signature") || "", process.env.STRIPE_WEBHOOK_SECRET);
+  } catch { return res.sendStatus(400); }
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded")
+    return res.sendStatus(204);
+  const session = event.data.object;
+  if (session.payment_status !== "paid") return res.sendStatus(204);
+  if (!session.metadata?.orderId || session.currency !== "inr" || !session.amount_total) return res.sendStatus(400);
+  await publishPaymentSuccess({ orderId: session.metadata.orderId, paymentId: session.id,
+    provider: "stripe", amount: session.amount_total, currency: "INR" });
+  res.sendStatus(204);
 };

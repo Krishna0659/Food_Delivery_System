@@ -4,7 +4,7 @@ import { getIO } from "../socket.js";
 const router = express.Router();
 
 router.post("/emit", (req, res) => {
-  if (req.headers["x-internal-key"] !== process.env.INTERNAL_SERVICE_KEY) {
+  if (!process.env.INTERNAL_SERVICE_KEY || req.headers["x-internal-key"] !== process.env.INTERNAL_SERVICE_KEY) {
     return res.status(403).json({
       message: "Forbidden",
     });
@@ -19,7 +19,6 @@ router.post("/emit", (req, res) => {
 
   const io = getIO();
 
-  console.log(`📶 Emitting event ${event} to room ${room}`);
 
   io.to(room).emit(event, payload ?? {});
 

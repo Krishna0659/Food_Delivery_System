@@ -112,7 +112,7 @@ const Checkout = () => {
 
       const { data } = await axios.post(`${utilsService}/api/payment/create`, {
         orderId,
-      });
+      }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
 
       const { razorpayOrderId, key } = data;
 
@@ -120,7 +120,7 @@ const Checkout = () => {
         key,
         amount: amount * 100,
         currency: "INR",
-        name: "Zomato Clone", //your business name
+        name: "FoodFlow", //your business name
         description: "Food Order Payment",
         order_id: razorpayOrderId,
 
@@ -171,7 +171,7 @@ const Checkout = () => {
           `${utilsService}/api/payment/stripe/create`,
           {
             orderId,
-          }
+          }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
         );
 
         if (data.url) {

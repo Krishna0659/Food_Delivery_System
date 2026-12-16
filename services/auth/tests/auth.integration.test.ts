@@ -36,7 +36,7 @@ beforeAll(async () => {
   if (!/^mongodb:\/\/(localhost|127\.0\.0\.1):\d+\/auth_test(?:\?replicaSet=rs0)?$/.test(uri)) {
     throw new Error("Refusing non-local or non-test database");
   }
-  await mongoose.connect(uri, { family: 4, serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(uri, { runtimeAdapters: { os: require('node:os') }, family: 4, serverSelectionTimeoutMS: 5000 });
   app = buildApp();
 }, 60000);
 

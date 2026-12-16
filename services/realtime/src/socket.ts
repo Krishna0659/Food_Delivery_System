@@ -29,7 +29,6 @@ export const initSocket = (server: http.Server) => {
 
       next();
     } catch (error) {
-      console.log("❌ Socket auth failed: ", error);
       next(new Error("Unauthorized"));
     }
   });
@@ -50,12 +49,8 @@ export const initSocket = (server: http.Server) => {
       socket.join(`restaurant:${user.restaurantId}`);
     }
 
-    console.log(`User connected: ${userId}`);
-    console.log("Socket room: ", [...socket.rooms]);
 
-    socket.on("disconnect", () => {
-      console.log(`User disconnected:${userId}`);
-    });
+
   });
 
   return io;

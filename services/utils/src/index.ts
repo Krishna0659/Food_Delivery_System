@@ -1,3 +1,4 @@
+import { webhook } from "./controllers/payment.js";
 import express from "express";
 import dotenv from "dotenv";
 import cloudinary from "cloudinary";
@@ -12,6 +13,7 @@ dotenv.config();
 const app = express();
 
 app.use(cors());
+app.post("/api/payment/stripe/webhook", express.raw({type:"application/json",limit:"128kb"}), webhook);
 
 app.use("/api/payment", express.json({ limit: "32kb" }));
 app.use(express.json({ limit: "50mb" }));

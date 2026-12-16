@@ -502,7 +502,8 @@ describe('Extra Integration Tests for 80%', () => {
       paymentStatus: 'pending'
     });
 
-    await request(app).put('/api/order/update/status/rider').set('x-internal-key', process.env.INTERNAL_SERVICE_KEY!).send({ orderId: order._id, status: 'delivered' });
+    await request(app).put('/api/order/update/status/rider').set('x-internal-key', process.env.INTERNAL_SERVICE_KEY!).send({ orderId: order._id, riderId: order.riderId, status: 'delivered' }).expect(409);
+    expect((await Order.findById(order._id))?.status).toBe('placed');
     await request(app).get('/api/order/current/rider').set('x-internal-key', process.env.INTERNAL_SERVICE_KEY!).query({ riderId: order.riderId });
   });
 
