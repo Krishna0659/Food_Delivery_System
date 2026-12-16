@@ -67,6 +67,10 @@ const signToken = (user: object) =>
 const authHeader = (user: object) => ({ Authorization: `Bearer ${signToken(user)}` });
 
 beforeAll(async () => {
+  const uri = process.env.MONGO_TEST_URI || "mongodb://127.0.0.1:27018/rider_test";
+  if (!/^mongodb:\/\/(localhost|127\.0\.0\.1):\d+\/rider_test(?:\?replicaSet=rs0)?$/.test(uri)) {
+    throw new Error("Refusing non-local or non-test database");
+  }
   let retries = 5;
   while (retries > 0) {
     try {

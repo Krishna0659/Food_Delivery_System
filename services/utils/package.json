@@ -8,8 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "concurrently \"tsc --watch\" \"node --watch dist/index.js\"",
-    "test": "jest --config jest.config.cjs --forceExit --runInBand",
-    "test:coverage": "jest --config jest.config.cjs --coverage --forceExit --runInBand"
+    "test": "jest --config jest.config.cjs --runInBand",
+    "test:coverage": "jest --config jest.config.cjs --coverage --runInBand"
   },
   "keywords": [],
   "author": "",

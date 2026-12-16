@@ -32,6 +32,10 @@ const signToken = (user: object) =>
 
 // ── Lifecycle ─────────────────────────────────────────────────────────────
 beforeAll(async () => {
+  const uri = process.env.MONGO_TEST_URI || "mongodb://127.0.0.1:27018/auth_test";
+  if (!/^mongodb:\/\/(localhost|127\.0\.0\.1):\d+\/auth_test(?:\?replicaSet=rs0)?$/.test(uri)) {
+    throw new Error("Refusing non-local or non-test database");
+  }
   let retries = 5;
   while (retries > 0) {
     try {

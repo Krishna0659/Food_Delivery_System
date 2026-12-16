@@ -12,7 +12,7 @@ process.env.STRIPE_SECRET_KEY = "sk_test_placeholder";
 process.env.INTERNAL_SERVICE_KEY = "test_internal_key";
 process.env.RESTAURANT_SERVICE = "http://localhost:5001";
 process.env.FRONTEND_URL = "http://localhost:5173";
-process.env.RABBITMQ_URL = "amqp://admin:admin123@localhost:5672";
+
 process.env.PAYMENT_QUEUE = "payment_event";
 
 import { verifyRazorpaySignature } from "../src/config/verifyRazorpay";
@@ -88,7 +88,7 @@ describe("Payment consumer — idempotency (contract test)", () => {
     // On 1st call → returns the order (not yet paid)
     // On 2nd call → returns null (already paid, $ne guard)
 
-    const orderId = new (await import("mongoose")).default.Types.ObjectId().toString();
+    const orderId = "0123456789abcdef01234567";
 
     const findOneAndUpdateMock = jest
       .fn()
