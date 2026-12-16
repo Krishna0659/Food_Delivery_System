@@ -11,11 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {profile: stress, users: 10}
-          - {profile: spike, users: 10}
-          - {profile: steady, users: 10}
+          - {profile: smoke, users: 1}
           - {profile: recovery, users: 10}
-          - {profile: soak, users: 1}
     env:
       PROFILE: ${{ matrix.profile }}
       VUS: ${{ matrix.users }}

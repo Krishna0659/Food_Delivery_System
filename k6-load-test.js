@@ -29,13 +29,17 @@ function call(name,method,path,token,body,validate,extra={}) {
   if (!check(res,{[name]:r=>r.status===200 && validate(r.json())})) fail(name+" status="+res.status);
   return res.json();
 }
+let interrupted=false;
 export default function () {
   const u = users[__VU-1], start = Date.now();
   let ok = false;
   try {
     call("search","GET","restaurant/all?latitude=28.45&longitude=77.58",u.customer,null,
       b=>b.success && b.restaurants.some(r=>r._id===u.restaurantId));
-    if (__ITER) call("cart_add","POST","cart/add",u.customer,{restaurantId:u.restaurantId,itemId:u.itemId},b=>b.cart.quauntity===1);
+    if(interrupted) {
+      call("reset_cart","DELETE","cart/clear",u.customer,null,b=>b.message==="Cart cleared successfully");
+    }
+    if (__ITER || interrupted) call("cart_add","POST","cart/add",u.customer,{restaurantId:u.restaurantId,itemId:u.itemId},b=>b.cart.quauntity===1);
     call("cart","GET","cart/all",u.customer,null,b=>b.subtotal===300 && b.cartLength===1);
     const id=call("create","POST","order/new",u.customer,{addressId:u.addressId,paymentMethod:"stripe"},
       b=>!!b.orderId && b.amount===307,{"Idempotency-Key":"lab-"+__VU+"-"+__ITER}).orderId;
@@ -55,5 +59,9 @@ export default function () {
     if(final.status!=="delivered" || final.paymentStatus!=="paid" || !final.riderId) fail("invariant");
     call("available","PATCH","rider/toggle",u.rider,{isAvailble:true,latitude:28.45,longitude:77.58},b=>b.rider.isAvailble===true);
     latency.add(Date.now()-start); success.add(1); ok=true;
-  } finally { broken.add(!ok); }
+  } finally {
+    interrupted=!ok;
+    broken.add(interrupted);
+    if (interrupted) sleep(1);
+  }
 }
