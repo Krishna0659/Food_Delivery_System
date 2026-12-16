@@ -42,6 +42,8 @@ app.use("/api/payment", paymentRoutes);
 const PORT = process.env.PORT || 5002;
 
 app.get("/ready", (_, res) => res.sendStatus(200));
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Utils service is running on port ${PORT}`);
 });
+
+process.once("SIGTERM", () => server.close());

@@ -7,9 +7,10 @@ dist/
 **/dist/
 
 # Environment files (never commit real secrets)
-# .env files are committed with placeholder values only
-# *.env.local
-# *.env.production
+.env
+.env.*
+!.env.example
+fixtures.json
 
 # Coverage
 coverage/

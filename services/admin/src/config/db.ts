@@ -15,3 +15,5 @@ export const connectDb = async (): Promise<Db> => {
 
   return db;
 };
+
+export const closeDb = async () => client?.close();

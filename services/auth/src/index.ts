@@ -31,9 +31,7 @@ const server = app.listen(PORT, () => {
 });
 
 async function shutdown() {
-  server.close();
-  
-  
+  await new Promise<void>(resolve => server.close(() => resolve()));
   await mongoose.disconnect();
 }
 process.once("SIGTERM", shutdown);

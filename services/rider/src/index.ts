@@ -32,7 +32,7 @@ const server = app.listen(process.env.PORT, () => {
 });
 
 async function shutdown() {
-  server.close();
+  await new Promise<void>(resolve => server.close(() => resolve()));
   
   await stopBroker(); await broker;
   await mongoose.disconnect();
