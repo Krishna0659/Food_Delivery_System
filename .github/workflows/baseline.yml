@@ -1,0 +1,86 @@
+name: FoodFlow baseline
+
+on:
+  push:
+    branches: [engineering/foodflow-reliability-31e58d0]
+    paths: ['.github/workflows/baseline.yml']
+permissions:
+  contents: read
+# Cancel in-progress runs on new pushes to the same branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── 1. UNIT + INTEGRATION TESTS (parallel matrix) ─────────────────────
+  test:
+    name: "Test: ${{ matrix.service }}"
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth, restaurant, utils, rider, realtime, admin]
+
+    services:
+      rabbitmq:
+        image: rabbitmq:3-management
+        ports:
+          - 5672:5672
+          - 15672:15672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics check_port_connectivity"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: 31e58d0b3ba23ab7713eef6d5fac1d85e85146dc
+          persist-credentials: false
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: services/${{ matrix.service }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: services/${{ matrix.service }}
+        run: npm ci
+
+      - name: Run tests with coverage
+        working-directory: services/${{ matrix.service }}
+        env:
+          JWT_SEC: test_jwt_secret_ci
+          INTERNAL_SERVICE_KEY: test_internal_key_ci
+          MONGO_TEST_URI: mongodb://127.0.0.1:27017/${{ matrix.service }}_test
+          RABBITMQ_URL: amqp://guest:guest@localhost:5672
+          PAYMENT_QUEUE: payment_event
+          RIDER_QUEUE: rider_queue
+          ORDER_READY_QUEUE: order_ready_queue
+          REALTIME_SERVICE: http://localhost:5004
+          RESTAURANT_SERVICE: http://localhost:5001
+          UTILS_SERVICE: http://localhost:5002
+          FRONTEND_URL: http://localhost:5173
+          STRIPE_SECRET_KEY: sk_test_placeholder
+          RAZORPAY_KEY_ID: rzp_test_placeholder
+          RAZORPAY_KEY_SECRET: test_razorpay_secret
+          CLOUD_NAME: test_cloud
+          CLOUD_API_KEY: "12345"
+          CLOUD_SECRET_KEY: test_cloud_secret
+        run: npx jest --config jest.config.cjs --coverage --coverageReporters=text --coverageReporters=lcov --forceExit --runInBand 2>&1
+
