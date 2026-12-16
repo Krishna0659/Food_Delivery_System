@@ -183,7 +183,7 @@ export const acceptOrder = TryCatch(async (req: AuthenticatedRequest, res) => {
     });
   }
 
-  const rider = await Rider.findOne({ userId: riderUserId, isAvailble: true });
+  const rider = await Rider.findOne({ userId: riderUserId, isAvailble: true, isVerified: true });
 
   if (!rider) {
     return res.status(404).json({ message: "rider not found" });
@@ -259,7 +259,7 @@ export const fetchMyCurrentOrder = TryCatch(
       });
     } catch (error: any) {
       res.status(500).json({
-        message: error.response.data.message,
+        message: error.response?.data?.message || "Upstream unavailable",
       });
     }
   }
@@ -288,7 +288,7 @@ export const updateOrderStatus = TryCatch(
     try {
       const { data } = await axios.put(
         `${process.env.RESTAURANT_SERVICE}/api/order/update/status/rider`,
-        { orderId },
+        { orderId, riderId: String(rider._id), expectedStatus: req.body?.expectedStatus },
         {
           headers: {
             "x-internal-key": process.env.INTERNAL_SERVICE_KEY,
@@ -300,9 +300,9 @@ export const updateOrderStatus = TryCatch(
         message: data.message,
       });
     } catch (error: any) {
-      console.log(error);
+      
       res.status(500).json({
-        message: error.response.data.message,
+        message: error.response?.data?.message || "Upstream unavailable",
       });
     }
   }

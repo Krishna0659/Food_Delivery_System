@@ -157,10 +157,7 @@ describe("verifyRazorpayPayment endpoint — request/response (mocked)", () => {
     jest.mock("../src/config/payment.producer", () => ({
       publishPaymentSuccess: jest.fn(),
     }));
-    jest.mock("../src/config/rabbitmq", () => ({
-      connectRabbitMQ: jest.fn(),
-      getChannel: jest.fn().mockReturnValue({ assertQueue: jest.fn() }),
-    }));
+
 
     const express = (await import("express")).default;
     const paymentRoutes = (await import("../src/routes/payment")).default;

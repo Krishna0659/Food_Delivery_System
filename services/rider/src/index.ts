@@ -1,15 +1,19 @@
+import mongoose from "mongoose";
 import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import cors from "cors";
 import riderRoutes from "./routes/rider.js";
-import { connectRabbitMQ } from "./config/rabbitmq.js";
-import { startOrderReadyConsumer } from "./config/orderReady.consumer.js";
+import { connectRabbitMQ, ready, stopBroker } from "./config/rabbitmq.js";
+import { notify } from "./config/orderReady.consumer.js";
 
 dotenv.config();
+await connectDB();
+if (!process.env.INTERNAL_SERVICE_KEY) throw Error("Missing internal key");
+const broker = connectRabbitMQ(process.env.ORDER_READY_QUEUE!, notify);
 
-await connectRabbitMQ();
-startOrderReadyConsumer();
+
+
 
 const app = express();
 app.use(express.json());
@@ -17,7 +21,17 @@ app.use(cors());
 
 app.use("/api/rider", riderRoutes);
 
-app.listen(process.env.PORT, () => {
+app.get("/ready", (_, res) => res.sendStatus(mongoose.connection.readyState === 1 && ready() ? 200 : 503));
+const server = app.listen(process.env.PORT, () => {
   console.log(`Rider service is running on port ${process.env.PORT}`);
-  connectDB();
+
 });
+
+async function shutdown() {
+  server.close();
+  
+  await stopBroker(); await broker;
+  await mongoose.disconnect();
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

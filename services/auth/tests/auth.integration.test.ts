@@ -36,26 +36,13 @@ beforeAll(async () => {
   if (!/^mongodb:\/\/(localhost|127\.0\.0\.1):\d+\/auth_test(?:\?replicaSet=rs0)?$/.test(uri)) {
     throw new Error("Refusing non-local or non-test database");
   }
-  let retries = 5;
-  while (retries > 0) {
-    try {
-      await mongoose.connect(MONGO_URI);
-      break;
-    } catch (err) {
-      retries -= 1;
-      console.log(`Mongoose connection failed. Retries left: ${retries}`);
-      if (retries === 0) throw err;
-      await new Promise((res) => setTimeout(res, 2000));
-    }
-  }
+  await mongoose.connect(uri, { family: 4, serverSelectionTimeoutMS: 5000 });
   app = buildApp();
 }, 60000);
 
 afterAll(async () => {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.connection.dropDatabase();
-  }
-  await mongoose.disconnect();
+  try { if (mongoose.connection.readyState === 1) await mongoose.connection.dropDatabase(); }
+  finally { await mongoose.disconnect(); }
 }, 15000);
 
 afterEach(async () => {

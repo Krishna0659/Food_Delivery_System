@@ -38,13 +38,6 @@ jobs:
           cache: "npm"
           cache-dependency-path: services/${{ matrix.service }}/package-lock.json
 
-      - name: Diagnose lock drift
-        if: matrix.service == 'auth'
-        working-directory: services/auth
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          git diff -- package-lock.json | head -120
-          git restore package-lock.json
       - name: Install dependencies
         working-directory: services/${{ matrix.service }}
         run: npm ci
@@ -56,7 +49,7 @@ jobs:
         run: |
           docker run -d --name mongo -p 127.0.0.1:27017:27017 mongo:7.0.16 --replSet rs0 --bind_ip_all
           timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "db.adminCommand({ping:1})"; do sleep 1; done'
-          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
           timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "quit(db.hello().isWritablePrimary?0:1)"; do sleep 1; done'
       - name: Run tests with coverage
         working-directory: services/${{ matrix.service }}
@@ -78,7 +71,7 @@ jobs:
           CLOUD_NAME: test_cloud
           CLOUD_API_KEY: "12345"
           CLOUD_SECRET_KEY: test_cloud_secret
-        run: npx jest --config jest.config.cjs --coverage --coverageReporters=text --coverageReporters=lcov --runInBand 2>&1
+        run: npx jest --detectOpenHandles --config jest.config.cjs --coverage --coverageReporters=text --coverageReporters=lcov --runInBand 2>&1
 
       - name: Scan production dependencies
         if: always()
@@ -105,7 +98,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
-          VITE_INTERNAL_SERVICE_KEY: test_internal_key
+
         run: npm run build
 
   # ── 4. SUMMARY ────────────────────────────────────────────────────────

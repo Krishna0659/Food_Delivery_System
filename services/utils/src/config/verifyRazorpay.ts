@@ -12,5 +12,6 @@ export const verifyRazorpaySignature = (
     .update(body)
     .digest("hex");
 
-  return expectedSignature === signature;
+  return typeof signature === "string" && /^[0-9a-f]{64}$/.test(signature) &&
+    crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature));
 };

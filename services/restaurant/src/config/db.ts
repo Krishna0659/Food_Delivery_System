@@ -1,15 +1,8 @@
 import mongoose from "mongoose";
-
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI as string, {
-      dbName: "Zomato_Clone",
-    });
-
-    console.log("connected to mongodb");
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-export default connectDB;
+export default async function connectDB() {
+  await mongoose.connect(process.env.MONGO_URI!, {
+    dbName: process.env.DB_NAME || "Zomato_Clone",
+    maxPoolSize: Number(process.env.DB_POOL_SIZE || 20),
+    waitQueueTimeoutMS: 1500, serverSelectionTimeoutMS: 5000,
+  });
+}

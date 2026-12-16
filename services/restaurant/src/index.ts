@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import { relay } from "./config/order.publisher.js";
 import express from "express";
 import connectDB from "./config/db.js";
 import dotenv from "dotenv";
@@ -7,13 +9,17 @@ import cartRoutes from "./routes/cart.js";
 import addressRoutes from "./routes/address.js";
 import orderRoutes from "./routes/order.js";
 import cors from "cors";
-import { connectRabbitMQ } from "./config/rabbitmq.js";
-import { startPaymentConsumer } from "./config/payment.consumer.js";
+import { connectRabbitMQ, ready, stopBroker } from "./config/rabbitmq.js";
+import { applyPayment } from "./config/payment.consumer.js";
 
 dotenv.config();
+await connectDB();
+if (!process.env.INTERNAL_SERVICE_KEY) throw Error("Missing internal key");
+const broker = connectRabbitMQ(process.env.PAYMENT_QUEUE!, applyPayment);
+const abort = new AbortController();
+const worker = relay(abort.signal);
 
-await connectRabbitMQ();
-startPaymentConsumer();
+
 
 const app = express();
 
@@ -29,7 +35,17 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/address", addressRoutes);
 app.use("/api/order", orderRoutes);
 
-app.listen(PORT, () => {
+app.get("/ready", (_, res) => res.sendStatus(mongoose.connection.readyState === 1 && ready() ? 200 : 503));
+const server = app.listen(PORT, () => {
   console.log(`Restaurant service is running on port ${PORT}`);
-  connectDB();
+
 });
+
+async function shutdown() {
+  server.close();
+  abort.abort(); await worker;
+  await stopBroker(); await broker;
+  await mongoose.disconnect();
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

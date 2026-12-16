@@ -17,7 +17,7 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
   );
 
   const razorpayOrder = await razorpay.orders.create({
-    amount: data.amount * 100,
+    amount: Math.round(data.amount * 100),
     currency: "INR",
     receipt: orderId,
   });
@@ -48,7 +48,14 @@ export const verifyRazorpayPayment = async (req: Request, res: Response) => {
     });
   }
 
+  const [payment, providerOrder] = await Promise.all([
+    razorpay.payments.fetch(razorpay_payment_id), razorpay.orders.fetch(razorpay_order_id),
+  ]);
+  if (payment.status !== "captured" || payment.order_id !== razorpay_order_id ||
+      providerOrder.receipt !== orderId || payment.currency !== "INR" ||
+      Number(providerOrder.amount) !== Number(payment.amount)) return res.sendStatus(400);
   await publishPaymentSuccess({
+    amount: Number(payment.amount), currency: payment.currency,
     orderId,
     paymentId: razorpay_payment_id,
     provider: "razorpay",
@@ -89,9 +96,9 @@ export const payWithStripe = async (req: Request, res: Response) => {
           price_data: {
             currency: "inr",
             product_data: {
-              name: "Zomato Clone food order",
+              name: "FoodFlow order",
             },
-            unit_amount: data.amount * 100,
+            unit_amount: Math.round(data.amount * 100),
           },
           quantity: 1,
         },
@@ -121,7 +128,7 @@ export const verifyStripe = async (req: Request, res: Response) => {
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
-    if (!session) {
+    if (!session || session.payment_status !== "paid" || session.currency !== "inr" || !session.amount_total) {
       return res.status(400).json({
         message: "Payment verifcation failed",
       });
@@ -137,7 +144,7 @@ export const verifyStripe = async (req: Request, res: Response) => {
 
     await publishPaymentSuccess({
       orderId,
-      paymentId: sessionId,
+      paymentId: sessionId, amount: session.amount_total, currency: "INR",
       provider: "stripe",
     });
 

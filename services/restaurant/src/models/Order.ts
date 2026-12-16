@@ -44,6 +44,8 @@ export interface IOrder extends Document {
   paymentMethod: "razorpay" | "stripe";
   paymentStatus: "pending" | "paid" | "failed";
 
+  settling?: boolean;
+  checkoutKey?: string;
   expiresAt: Date;
 
   createdAt: Date;
@@ -138,6 +140,8 @@ const OrderSchema = new Schema<IOrder>(
       default: "pending",
     },
 
+    settling: Boolean,
+    checkoutKey: { type: String, unique: true, sparse: true },
     expiresAt: {
       type: Date,
       index: { expireAfterSeconds: 0 },
@@ -147,5 +151,11 @@ const OrderSchema = new Schema<IOrder>(
     timestamps: true,
   }
 );
+
+OrderSchema.index({ userId: 1, paymentStatus: 1, _id: -1 });
+OrderSchema.index({ restaurantId: 1, paymentStatus: 1, _id: -1 });
+OrderSchema.index({ riderId: 1 }, { unique: true, partialFilterExpression: {
+  riderId: { $type: "string" }, status: { $in: ["rider_assigned", "picked_up"] },
+} });
 
 export default mongoose.model<IOrder>("Order", OrderSchema);
