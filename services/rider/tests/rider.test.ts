@@ -353,7 +353,7 @@ test("redelivered rider offer skips completed fanout",async()=>{
   const {notify}=await import("../src/config/orderReady.consumer");
   const axios=(await import("axios")).default;
   const user=makeUser();
-  const location={type:"Point",coordinates:[77,28]};
+  const location={type:"Point" as const,coordinates:[77,28]};
   await Rider.create({userId:user._id,picture:"fixture",phoneNumber:"1111111111",
     aadharNumber:"fixture",drivingLicenseNumber:"fixture",isVerified:true,isAvailble:true,location});
   const event={id:"offer",correlationId:"test",version:1 as const,type:"ORDER_READY_FOR_RIDER",
