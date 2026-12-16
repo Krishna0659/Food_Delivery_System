@@ -10,7 +10,7 @@ git rev-parse HEAD
 lscpu | grep -E '^CPU\(s\)|Model name'
 free -m
 echo "restaurant replicas=${REPLICAS:-1} fixtures=${VUS:-1} profile=${PROFILE:-smoke}"
-dc up -d --build --scale restaurant="${REPLICAS:-1}" --wait --wait-timeout 180
+dc up -d --build --scale restaurant="${REPLICAS:-1}" --wait --wait-timeout 180 || { dc logs setup; dc ps -a; exit 1; }
 dc exec -T restaurant node seed.mjs "${VUS:-1}"
 dc exec -T restaurant cat /tmp/fixtures.json >"$tmp/fixtures.json"
 docker run --rm --user "$(id -u):$(id -g)" --network foodflow-lab_default \
