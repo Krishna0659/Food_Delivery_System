@@ -1,0 +1,33 @@
+{
+  "sha": "31e58d0b3ba23ab7713eef6d5fac1d85e85146dc",
+  "run": 49885072303,
+  "jobs": {
+    "153730728541": [
+      "2026-12-16T19:30:45.2920510Z ● Validation Error:",
+      "2026-12-16T19:30:45.2922567Z   Test environment /home/runner/work/Food_Delivery_System/Food_Delivery_System/services/rider/jest-mongodb-environment.cjs cannot be found. Make sure the testEnvironm"
+    ],
+    "153730727727": [
+      "2026-12-16T19:30:38.5209100Z ● Validation Error:",
+      "2026-12-16T19:30:38.5210179Z   Test environment /home/runner/work/Food_Delivery_System/Food_Delivery_System/services/restaurant/jest-mongodb-environment.cjs cannot be found. Make sure the testEnv"
+    ],
+    "153730728344": [
+      "2026-12-16T19:30:31.1059540Z npm error Missing: gcp-metadata@7.0.1 from lock file",
+      "2026-12-16T19:30:31.1060271Z npm error Missing: gcp-metadata@7.0.1 from lock file"
+    ],
+    "153730728994": [
+      "2026-12-16T19:30:43.7390031Z FAIL tests/payment.test.ts",
+      "2026-12-16T19:30:43.7390952Z   ● Test suite failed to run",
+      "2026-12-16T19:30:43.7392040Z     tests/payment.test.ts:91:39 - error TS2307: Cannot find module 'mongoose' or its corresponding type declarations.",
+      "2026-12-16T19:30:43.7518872Z Test Suites: 1 failed, 1 total",
+      "2026-12-16T19:30:43.7519238Z Tests:       0 total"
+    ],
+    "153730728201": [
+      "2026-12-16T19:30:39.8855184Z Test Suites: 1 passed, 1 total",
+      "2026-12-16T19:30:39.8855841Z Tests:       8 passed, 8 total"
+    ],
+    "153730728335": [
+      "2026-12-16T19:30:42.6845423Z Test Suites: 1 passed, 1 total",
+      "2026-12-16T19:30:42.6846063Z Tests:       3 passed, 3 total"
+    ]
+  }
+}

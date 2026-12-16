@@ -1,0 +1,30 @@
+# FoodFlow engineering audit
+
+Source 31e58d0b3ba23ab7713eef6d5fac1d85e85146dc. Paths relative to services/ unless rooted with /. Reconstructed file inventory from four commits through GitHub. Reviewed source and test configuration, excluding secret contents, binary assets and setup PDF. This is a static risk assessment, not evidence of exploitation or completed repairs.
+
+[Fresh baseline](https://github.com/Krishna0659/Food_Delivery_System/actions/runs/49885072303) checked out the immutable source. 11 assertions passed across two suites. Four services blocked before assertions. No defensible count of nine failing tests. See evidence/baseline.json. Previous build run 36238048057 recorded TS6059.
+
+|ID|Severity|Source|Cause and failure|Remedy|Regression|
+|---|---|---|---|---|---|
+|F1|High|auth/package-lock.json:1, auth/package.json:16-24|Missing optional peer resolution for gcp-metadata 7.0.1 blocks npm ci|Regenerate lock with supported npm|Clean install|
+|F2|High|restaurant/jest.config.cjs:4, rider/jest.config.cjs:4|Missing environment prevents discovery|Use Node and existing Mongo hooks|Run against isolated Mongo|
+|F3|High|utils/tests/payment.test.ts:91-110|Undeclared mongoose import and simulated consumer prevent real proof|Use fixed fixture and add real consumer test|Duplicate payment delivery|
+|F4|High|admin/tsconfig.json:2-4 and sibling service configs, /.github/workflows/test.yml:37-42|Default include pulls tests outside src, CI and Docker disagree on Node|Include src and compile tests separately with Jest, pin runtime|Build every service|
+|F5|Critical|utils/src/controllers/payment.ts:31-56,109-136|Razorpay signature lacks local order binding and Stripe session existence is treated as payment|Check provider status, receipt, amount, currency and stored checkout identity|Unpaid, wrong order and mismatched currency must never publish|
+|F6|Critical|restaurant/src/controllers/order.ts:165,464, realtime/src/routes/internal.ts:7|Missing key equals missing header|Require configured key and reject missing credentials|Unset both and assert rejection|
+|F7|High|utils/src/config/payment.producer.ts:9-19, restaurant/src/config/order.publisher.ts:6-11, restaurant/src/config/rabbitmq.ts:8-16|Publishing without confirms or mandatory routing can silently drop events, ready queue name differs|Confirm and handle returns, persist before publishing|Stop broker and remove binding|
+|F8|Critical|restaurant/src/config/payment.consumer.ts:21-65|Paid flag suppresses replay after failed emit, exception leaves delivery open|Commit inbox, payment and notification together, retry notification independently|Kill between commit and ack|
+|F9|High|rider/src/config/orderReady.consumer.ts:10-76|Unbounded deliveries, empty searches and failed posts acknowledged|Limit prefetch and retry with dead letters|Stop realtime and restore|
+|F10|High|restaurant/src/controllers/order.ts:129-155|Cart deletion outside order insert permits duplicate checkout|Use transaction and unique scoped idempotency key|Parallel submissions|
+|F11|High|restaurant/src/controllers/order.ts:242-278,389-425|Allowed target without predecessor, ignored null assignment, stale payload|Conditional update and unique active rider index|Race two riders and skip preparation|
+|F12|Critical|rider/src/controllers/rider.ts:278-296, restaurant/src/controllers/order.ts:470-521|Caller identity lost on delivery update|Forward authenticated rider and compare in write|Other rider attempts pickup|
+|F13|High|auth/src/controllers/auth.ts:21-23, realtime/src/socket.ts:44-57|Access token in URL and room identifiers logged, process-local fanout|Header transport, redact, shared adapter|Check logs and cross-replica room delivery|
+|F14|Medium|admin/src/config/db.ts:6-14, restaurant/src/index.ts:15-34, auth/src/index.ts:19-22|Readiness and pool limits absent, requests can precede connection|Await dependencies, bound wait|Saturate pool and test readiness|
+|F15|High|/k6-load-test.js:71,96,107,123|Invalid fixtures and accepted error statuses inflate success|Seed real records and verify durable outcomes|Force 401,404,500 and fail run|
+|F16|High|restaurant/tests/restaurant.integration.test.ts:87-106, auth/tests/auth.integration.test.ts:38-54|Configurable test URI paired with dropDatabase|Enforce loopback and named test databases|Reject non-test URI before connection|
+|F17|Medium|admin/Dockerfile:1-21 and sibling Dockerfiles, /docker-compose.test.yml:1-20|Mutable installs and no transactional topology|Use locked builds and replica set|Cold start on empty volumes|
+|F18|High|utils/src/routes/payment.ts:11-14|Browser callbacks only, no signed webhook endpoint or replay ledger|Add authenticated checkout and durable provider reconciliation|Close browser after capture|
+|F19|Medium|restaurant/src/controllers/order.ts:212-220,327-333, restaurant/src/models/Order.ts:141-151|Unbounded history and TTL only|Compound indexes and stable cursors|Explain scans on seeded data|
+|F20|High|utils/src/index.ts:17-18, realtime/src/routes/internal.ts:13-22|Large request limit and unrestricted internal event names|Separate upload budget and validate payloads|Oversize and unknown event tests|
+
+Treat historical environment files as sensitive. Rotate any previously tracked credentials outside this branch. No credentials inspected or reproduced. No production connection needed.
