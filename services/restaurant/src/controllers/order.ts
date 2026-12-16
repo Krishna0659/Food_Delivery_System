@@ -383,7 +383,7 @@ export const assignRiderToOrder = TryCatch(async (req, res) => {
 
   const { orderId, riderId, riderName, riderPhone } = req.body;
 
-  if (typeof riderId !== "string" || !riderId || typeof orderId !== "string") return res.sendStatus(400);
+  if (typeof riderId !== "string" || !riderId || typeof orderId !== "string" || !mongoose.isObjectIdOrHexString(orderId)) return res.sendStatus(400);
   const orderUpdated = await transition({ _id: orderId, riderId: null, status: "ready_for_rider" },
     { riderId, riderName, riderPhone, status: "rider_assigned" }).catch(e => {
       if (e.code === 11000) return null;

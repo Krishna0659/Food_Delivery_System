@@ -1,12 +1,4 @@
-import DataUriParser from "datauri/parser.js";
-import path from "path";
-
-const getBuffer = (file: any) => {
-  const parser = new DataUriParser();
-
-  const extName = path.extname(file.originalname).toString();
-
-  return parser.format(extName, file.buffer);
-};
-
-export default getBuffer;
+export default function getBuffer(file: Express.Multer.File) {
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.mimetype)) return undefined;
+  return { content: "data:" + file.mimetype + ";base64," + file.buffer.toString("base64") };
+}

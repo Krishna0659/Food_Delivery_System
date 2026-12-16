@@ -71,7 +71,7 @@ beforeAll(async () => {
   if (!/^mongodb:\/\/(localhost|127\.0\.0\.1):\d+\/rider_test(?:\?replicaSet=rs0)?$/.test(uri)) {
     throw new Error("Refusing non-local or non-test database");
   }
-  await mongoose.connect(uri, { family: 4, serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(uri, { runtimeAdapters: { os: require("node:os") }, family: 4, serverSelectionTimeoutMS: 5000 });
   app = buildApp();
 }, 120000);
 
@@ -330,3 +330,21 @@ describe("PUT /api/rider/order/update/:orderId — updateOrderStatus", () => {
   });
 });
 
+
+test("location relay checks coordinates and the authenticated rider's current order", async () => {
+  const user = makeUser();
+  const post = (latitude:number) => request(app).post("/api/rider/location/abc")
+    .set(authHeader(user)).send({ latitude, longitude: 77 });
+  await post(91).expect(400);
+  await post(28).expect(403);
+  await Rider.create({userId:user._id,picture:"fixture",phoneNumber:"1111111111",
+    aadharNumber:"fixture",drivingLicenseNumber:"fixture",isVerified:true,
+    location:{type:"Point",coordinates:[77,28]}});
+  const axios = (await import("axios")).default;
+  jest.mocked(axios.get).mockResolvedValueOnce({data:{_id:"other"}});
+  await post(28).expect(403);
+  jest.mocked(axios.get).mockResolvedValueOnce({data:{_id:"abc",userId:"owner"}});
+  await post(28).expect(204);
+  expect(axios.post).toHaveBeenCalledWith(expect.any(String),
+    expect.objectContaining({room:"user:owner"}),expect.any(Object));
+});

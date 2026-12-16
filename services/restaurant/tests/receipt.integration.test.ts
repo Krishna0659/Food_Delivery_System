@@ -2,17 +2,19 @@ import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
 import Order from "../src/models/Order";
+import routes from "../src/routes/order";
 import { record, applyPayment } from "../src/config/payment.consumer";
 import { Outbox } from "../src/config/order.publisher";
 
 const app = express();
 app.use(express.json());
 app.post("/receipt", record);
+app.use("/api/order",routes);
 beforeAll(async () => {
   const uri = process.env.MONGO_TEST_URI;
   if (!uri || !/^mongodb:\/\/127\.0\.0\.1:\d+\/restaurant_test\?replicaSet=rs0$/.test(uri))
     throw Error("Requires isolated replica set");
-  await mongoose.connect(uri.replace("restaurant_test","receipts_test"), { family: 4 });
+  await mongoose.connect(uri.replace("restaurant_test","receipts_test"), { runtimeAdapters: { os: require("node:os") }, family: 4 });
   await Promise.all(Object.values(mongoose.models).map(m => m.init()));
 });
 afterAll(async () => {
@@ -36,4 +38,21 @@ test("durable handoff survives duplicate verification and missing consumer ack",
   await applyPayment(event);
   expect((await Order.findById(id))?.paymentStatus).toBe("paid");
   expect(await Outbox.countDocuments({ destination: "socket", sent: null })).toBe(1);
+});
+
+test("concurrent assignments have one winner and stale pickup requests cannot deliver",async()=>{
+  const id = new mongoose.Types.ObjectId();
+  await Order.collection.insertOne({ _id:id, status:"ready_for_rider", paymentStatus:"paid",
+    restaurantId:"test", userId:"owner", riderId:null });
+  const put=(path:string,riderId:string,expectedStatus?:string)=>request(app)
+    .put("/api/order/"+path).set("x-internal-key",process.env.INTERNAL_SERVICE_KEY!)
+    .send({orderId:String(id),riderId,expectedStatus});
+  const results=await Promise.all(["a","b"].map(r=>put("assign/rider",r)));
+  expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+  const winner=(await Order.findById(id))!.riderId!;
+  await put("update/status/rider","wrong","rider_assigned").expect(404);
+  await put("update/status/rider",winner,"rider_assigned").expect(200);
+  await put("update/status/rider",winner,"rider_assigned").expect(409);
+  await put("update/status/rider",winner,"picked_up").expect(200);
+  expect((await Order.findById(id))!.status).toBe("delivered");
 });
