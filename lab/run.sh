@@ -5,7 +5,7 @@ export COMPOSE_PROJECT_NAME=foodflow-lab
 dc() { docker compose -f compose.yaml -p foodflow-lab "$@"; }
 tmp=$(mktemp -d)
 if [[ -n "$(dc ps -aq)" ]]; then echo "Use a clean isolated lab"; exit 1; fi
-trap 'dc down -v; rm -f "$tmp/fixtures.json"; rmdir "$tmp"' EXIT
+trap 'dc down -v; rm -f "$tmp/fixtures.json" "$tmp/test.js"; rmdir "$tmp"' EXIT
 git rev-parse HEAD
 lscpu | grep -E '^CPU\(s\)|Model name'
 free -m
@@ -13,10 +13,11 @@ echo "restaurant replicas=${REPLICAS:-1} fixtures=${VUS:-1} profile=${PROFILE:-s
 dc up -d --build --scale restaurant="${REPLICAS:-1}" --wait --wait-timeout 180 || { dc logs setup; dc ps -a; exit 1; }
 dc exec -T restaurant node seed.mjs "${VUS:-1}"
 dc exec -T restaurant cat /tmp/fixtures.json >"$tmp/fixtures.json"
+cp k6-load-test.js "$tmp/test.js"
 docker run --rm --user "$(id -u):$(id -g)" --network foodflow-lab_default \
   -e PROFILE="${PROFILE:-smoke}" -e VUS="${VUS:-1}" -v "$tmp:/work:ro" \
-  -v "$PWD/k6-load-test.js:/work/test.js:ro" grafana/k6:1.2.3 run /work/test.js
-dc stats --no-stream
+  grafana/k6:1.2.3 run /work/test.js
+docker stats --no-stream $(dc ps -q)
 for i in {1..30}; do
   if dc exec -T mongo mongosh --quiet foodflow_test --eval '
     const count=db.receipts.countDocuments();
