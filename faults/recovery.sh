@@ -7,7 +7,7 @@ trap 'dc down -v' EXIT
 dc up -d --build --wait --wait-timeout 180
 dc exec -T restaurant node seed.mjs 1
 verify() {
-  dc exec -T mongo mongosh --quiet foodflow_test --eval "$1"
+  dc exec -T mongo mongosh --quiet foodflow_test --eval "const verifyCount=(a,b)=>{if(a!==b)throw Error('invariant failed')};$1"
 }
 eventually() {
   for i in {1..45}; do
@@ -32,7 +32,7 @@ const {orderId}=await post("localhost:5001","order/new",{addressId,paymentMethod
 await post("utils:5002","payment/stripe/create",{orderId});
 for(let i=0;i<5;i++) await post("utils:5002","payment/stripe/verify",{sessionId:"cs_test_"+orderId});
 NODE
-verify 'assert.eq(1,db.receipts.countDocuments());assert.eq(1,db.orders.countDocuments({settling:true}));assert.eq(1,db.outboxes.countDocuments({sent:null}))'
+verify 'verifyCount(1,db.receipts.countDocuments());verifyCount(1,db.orders.countDocuments({settling:true}));verifyCount(1,db.outboxes.countDocuments({sent:null}))'
 echo "PASS durable receipt under broker outage and five callbacks"
 dc kill -s SIGKILL restaurant
 dc start rabbit restaurant
@@ -44,7 +44,7 @@ echo "PASS realtime recovery"
 dc restart rabbit
 for i in {1..60}; do
   if dc exec -T restaurant node -e "fetch('http://127.0.0.1:5001/ready').then(r=>process.exit(r.ok?0:1))"; then
-    verify 'assert.eq(1,db.receipts.countDocuments());assert.eq(1,db.orders.countDocuments({paymentStatus:"paid",status:"placed"}));assert.eq(0,db.outboxes.countDocuments({sent:null}))'
+    verify 'verifyCount(1,db.receipts.countDocuments());verifyCount(1,db.orders.countDocuments({paymentStatus:"paid",status:"placed"}));verifyCount(0,db.outboxes.countDocuments({sent:null}))'
     echo "PASS broker reconnection and invariant checks"
     exit 0
   fi

@@ -22,9 +22,12 @@ cp k6-load-test.js "$tmp/test.js"
   done
 ) &
 sampler=$!
+if [[ "${PROFILE:-smoke}" == recovery ]]; then
+  ( sleep 25; docker restart -t 5 "$(dc ps -q restaurant | head -1)" ) &
+fi
 set +e
 docker run --rm --user "$(id -u):$(id -g)" --network foodflow-lab_default \
-  -e PROFILE="${PROFILE:-smoke}" -e VUS="${VUS:-1}" -v "$tmp:/work:ro" \
+  -e SHORT_LAB="${SHORT_LAB:-0}" -e PROFILE="${PROFILE:-smoke}" -e VUS="${VUS:-1}" -v "$tmp:/work:ro" \
   grafana/k6:1.2.3 run /work/test.js
 result=$?
 set -e

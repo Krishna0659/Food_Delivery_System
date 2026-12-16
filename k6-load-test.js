@@ -8,10 +8,10 @@ if (!users.length || users.length < vus || ![1,10,50,100,250,500,1000].includes(
 const broken = new Rate("business_failed"), success = new Counter("business_success");
 const latency = new Trend("workflow_ms",true), paid = new Trend("payment_event_ms",true);
 const profiles = {
-  smoke:{vus:1,iterations:1},baseline:{vus,duration:"1m"},steady:{vus,duration:"5m"},
-  stress:{stages:[{duration:"1m",target:vus},{duration:"2m",target:vus}]},
+  smoke:{vus:1,iterations:1},baseline:{vus,duration:"1m"},steady:{vus,duration:__ENV.SHORT_LAB==="1"?"2m":"5m"},
+  stress:{stages:[{duration:"30s",target:vus},{duration:"1m",target:vus}]},
   spike:{stages:[{duration:"5s",target:vus},{duration:"30s",target:vus},{duration:"5s",target:1}]},
-  soak:{vus,duration:"1h"},recovery:{vus,duration:"3m"}
+  soak:{vus,duration:__ENV.SHORT_LAB==="1"?"3m":"1h"},recovery:{vus,duration:__ENV.SHORT_LAB==="1"?"2m":"3m"}
 };
 if (!profiles[profile]) throw Error("Unknown profile");
 export const options = { ...profiles[profile], summaryTrendStats:["med","p(95)","p(99)","max"],

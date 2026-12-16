@@ -10,11 +10,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replicas: [1, 2]
+        include:
+          - {profile: stress, users: 10}
+          - {profile: spike, users: 10}
+          - {profile: steady, users: 10}
+          - {profile: recovery, users: 10}
+          - {profile: soak, users: 1}
     env:
-      PROFILE: baseline
-      VUS: 10
-      REPLICAS: ${{ matrix.replicas }}
+      PROFILE: ${{ matrix.profile }}
+      VUS: ${{ matrix.users }}
+      REPLICAS: 2
+      SHORT_LAB: "1"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
