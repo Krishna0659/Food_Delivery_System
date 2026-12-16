@@ -1,6 +1,6 @@
 import axios from "axios";
 import { observe } from "./observe.js";
-import { webhook } from "./controllers/payment.js";
+import { webhook, razorWebhook } from "./controllers/payment.js";
 import express from "express";
 import dotenv from "dotenv";
 import cloudinary from "cloudinary";
@@ -17,11 +17,12 @@ const app = express();
 observe(app);
 
 app.use(cors());
+app.post("/api/payment/razorpay/webhook", express.raw({type:"application/json",limit:"128kb"}), razorWebhook);
 app.post("/api/payment/stripe/webhook", express.raw({type:"application/json",limit:"128kb"}), webhook);
 
 app.use("/api/payment", express.json({ limit: "32kb" }));
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+app.use(express.json({ limit: "3mb" }));
+app.use(express.urlencoded({ limit: "3mb", extended: true }));
 
 const { CLOUD_NAME, CLOUD_API_KEY, CLOUD_SECRET_KEY } = process.env;
 

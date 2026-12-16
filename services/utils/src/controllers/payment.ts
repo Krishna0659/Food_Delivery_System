@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { Request, Response } from "express";
 import axios from "axios";
 import { razorpay } from "../config/razorpay.js";
@@ -183,5 +184,25 @@ export const webhook = async (req: Request, res: Response) => {
   if (!session.metadata?.orderId || session.currency !== "inr" || !session.amount_total) return res.sendStatus(400);
   await publishPaymentSuccess({ orderId: session.metadata.orderId, paymentId: session.id,
     provider: "stripe", amount: session.amount_total, currency: "INR" });
+  res.sendStatus(204);
+};
+
+export const razorWebhook = async (req: Request, res: Response) => {
+  const key = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!key) return res.sendStatus(503);
+  const sig = req.get("x-razorpay-signature") || "";
+  if (!Buffer.isBuffer(req.body) || !/^[a-f0-9]{64}$/.test(sig) ||
+      !timingSafeEqual(createHmac("sha256", key).update(req.body).digest(), Buffer.from(sig,"hex")))
+    return res.sendStatus(400);
+  let body;
+  try { body = JSON.parse(req.body.toString()); } catch { return res.sendStatus(400); }
+  if (body?.event !== "payment.captured") return res.sendStatus(204);
+  const payment = body.payload?.payment?.entity;
+  if (payment?.status !== "captured" || payment.currency !== "INR" || !payment.id || !payment.order_id)
+    return res.sendStatus(400);
+  const order = await razorpay.orders.fetch(payment.order_id);
+  if (!order.receipt || Number(order.amount) !== payment.amount) return res.sendStatus(400);
+  await publishPaymentSuccess({ orderId:order.receipt, paymentId:payment.id, amount:payment.amount,
+    currency:"INR", provider:"razorpay" });
   res.sendStatus(204);
 };

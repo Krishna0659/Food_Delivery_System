@@ -13,7 +13,7 @@ const RiderCurrentOrder = ({ order, onStatusUpdate }: Props) => {
     try {
       await axios.put(
         `${riderService}/api/rider/order/update/${order._id}`,
-        {},
+        { expectedStatus: order.status },
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

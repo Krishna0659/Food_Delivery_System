@@ -40,8 +40,8 @@ export const addRiderProfile = TryCatch(
       `${process.env.UTILS_SERVICE}/api/upload`,
       {
         buffer: fileBuffer.content,
-      }
-    );
+      }, { timeout: 5000, headers: { "x-internal-key": process.env.INTERNAL_SERVICE_KEY } }
+  );
 
     const {
       phoneNumber,

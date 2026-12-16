@@ -43,6 +43,9 @@ jobs:
         working-directory: services/${{ matrix.service }}
         run: npm ci
 
+      - name: Lint TypeScript syntax and unsafe patterns
+        working-directory: services/${{ matrix.service }}
+        run: npx --yes @biomejs/biome@2.3.8 lint --only=correctness/noUnreachable --only=suspicious/noDebugger src
       - name: Compile
         working-directory: services/${{ matrix.service }}
         run: npm run build
@@ -55,8 +58,8 @@ jobs:
       - name: Start broker for real transport tests
         if: matrix.service == 'restaurant' || matrix.service == 'rider'
         run: |
-          docker run -d --name broker -p 127.0.0.1:5672:5672 -e RABBITMQ_DEFAULT_USER=fixture -e RABBITMQ_DEFAULT_PASS=fixture rabbitmq:4.1.4-management
-          timeout 90 bash -c 'until docker exec broker rabbitmq-diagnostics -q check_running; do sleep 2; done'
+          docker run -d --name broker -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 -e RABBITMQ_DEFAULT_USER=fixture -e RABBITMQ_DEFAULT_PASS=fixture rabbitmq:4.1.4-management
+          timeout 90 bash -c 'until curl -fsS -u fixture:fixture http://127.0.0.1:15672/api/overview >/dev/null; do test "$(docker inspect -f "{{.State.Running}}" broker)" = true || exit 1; sleep 2; done' || { docker logs --tail 40 broker; exit 1; }
       - name: Run tests with coverage
         working-directory: services/${{ matrix.service }}
         env:
