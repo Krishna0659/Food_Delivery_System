@@ -1,3 +1,4 @@
+import { Outbox } from "./config/order.publisher.js";
 import axios from "axios";
 import { observe } from "./observe.js";
 import mongoose from "mongoose";
@@ -39,6 +40,12 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/address", addressRoutes);
 app.use("/api/order", orderRoutes);
 
+app.get("/workflow-metrics", async (_, res) => {
+  const oldest = await Outbox.findOne({sent:null,dead:null}).sort({createdAt:1}).lean();
+  const lag = oldest ? (Date.now()-oldest.createdAt.getTime())/1000 : 0;
+  const dead = await Outbox.countDocuments({dead:true});
+  res.type("text/plain").send("outbox_oldest_seconds "+lag+"\n"+"outbox_dead "+dead+"\n");
+});
 app.get("/ready", (_, res) => res.sendStatus(mongoose.connection.readyState === 1 && ready() ? 200 : 503));
 const server = app.listen(PORT, () => {
   console.log(`Restaurant service is running on port ${PORT}`);

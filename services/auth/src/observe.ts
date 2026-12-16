@@ -1,3 +1,4 @@
+import { pool } from "./config/db.js";
 import type { Express } from "express";
 import { randomUUID } from "node:crypto";
 
@@ -10,6 +11,12 @@ export function observe(app: Express) {
     res.type("text/plain").send([
       "process_resident_memory_bytes " + process.memoryUsage().rss,
       "process_cpu_seconds_total " + (cpu.user + cpu.system) / 1e6,
+      "db_pool_checked_out " + pool.used,
+      "db_pool_max " + Number(process.env.DB_POOL_SIZE || 20),
+      "db_command_seconds_sum " + pool.seconds,
+      "db_command_seconds_count " + pool.commands,
+      "db_failures_total " + pool.failures,
+
       "http_inflight " + active,
       "http_requests_total " + total,
       "http_errors_total " + errors,

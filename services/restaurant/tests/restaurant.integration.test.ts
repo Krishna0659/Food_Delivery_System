@@ -387,7 +387,7 @@ describe("Additional Restaurant Coverage", () => {
   });
   it("fetchSingleRestaurant works", async () => {
     const user = makeUser();
-    const rest = await Restaurant.create({ ownerId: new mongoose.Types.ObjectId(), name: "T", autoLocation: { type: "Point", coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: "img" });
+    const rest = await Restaurant.create({ ownerId: new mongoose.Types.ObjectId().toString(), name: "T", autoLocation: { type: "Point", coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: "img" });
     const res = await request(app).get(`/api/restaurant/${(rest as any)._id}`).set(authHeader(user));
     expect(res.status).toBe(200);
   });
@@ -403,25 +403,25 @@ describe("Additional Menu/Address Coverage", () => {
   it("menuitem status", async () => {
     const user = makeUser({ role: "seller" });
     const rest = await Restaurant.create({ ownerId: user._id, name: "T", autoLocation: { type: "Point", coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: "img" });
-    const item = await MenuItems.create({ restaurantId: rest._id, name: "I", price: 10, type: "veg", image: "img" });
+    const item = await MenuItems.create({ restaurantId: rest._id, name: "I", price: 10, image: "img" });
     const res = await request(app).put(`/api/item/status/${item._id}`).set(authHeader(user)).send({ status: false });
     expect(res.status).toBe(200);
   });
   it("menuitem delete", async () => {
     const user = makeUser({ role: "seller" });
     const rest = await Restaurant.create({ ownerId: user._id, name: "T", autoLocation: { type: "Point", coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: "img" });
-    const item = await MenuItems.create({ restaurantId: rest._id, name: "I", price: 10, type: "veg", image: "img" });
+    const item = await MenuItems.create({ restaurantId: rest._id, name: "I", price: 10, image: "img" });
     const res = await request(app).delete(`/api/item/${item._id}`).set(authHeader(user));
     expect(res.status).toBe(200);
   });
   it("address new", async () => {
     const user = makeUser();
-    const res = await request(app).post("/api/address/new").set(authHeader(user)).send({ title: "T", formattedAddress: "A", mobile: 1234567890, latitude: 1, longitude: 1 });
+    const res = await request(app).post("/api/address/new").set(authHeader(user)).send({ formattedAddress: "A", mobile: 1234567890, latitude: 1, longitude: 1 });
     expect(res.status).toBe(200);
   });
   it("address all", async () => {
     const user = makeUser();
-    await Address.create({ userId: user._id, title: "T", formattedAddress: "A", mobile: 1234567890, location: { type: "Point", coordinates: [0,0] } });
+    await Address.create({ userId: user._id, formattedAddress: "A", mobile: 1234567890, location: { type: "Point", coordinates: [0,0] } });
     const res = await request(app).get("/api/address/all").set(authHeader(user));
     expect(res.status).toBe(200);
   });
@@ -432,12 +432,14 @@ describe("Additional Menu/Address Coverage", () => {
 describe('Order integration coverage', () => {
   it('create order', async () => {
     const user = makeUser({ role: 'seller' });
-    const addr = await Address.create({ userId: user._id, title: 'T', formattedAddress: 'A', mobile: 1234567890, location: { type: 'Point', coordinates: [0,0] } });
+    const addr = await Address.create({ userId: user._id, formattedAddress: 'A', mobile: 1234567890, location: { type: 'Point', coordinates: [0,0] } });
     const rest = await Restaurant.create({ ownerId: user._id, name: 'T', autoLocation: { type: 'Point', coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: 'img', isOpen: true });
-    const item = await MenuItems.create({ restaurantId: rest._id, name: 'I', price: 10, type: 'veg', image: 'img' });
+    const item = await MenuItems.create({ restaurantId: rest._id, name: 'I', price: 10, image: 'img' });
     const Cart = (await import('../src/models/Cart.js')).default;
     await Cart.create({ userId: user._id, restaurantId: rest._id, itemId: item._id, quauntity: 2 });
-    const res = await request(app).post('/api/order/new').set(authHeader(user)).send({ addressId: addr._id, paymentMethod: 'cod' });
+    const res = await request(app).post('/api/order/new').set(authHeader(user)).send({ addressId: addr._id, paymentMethod: 'stripe' });
+    expect(res.status).toBe(200);
+    expect(res.body.amount).toBe(76);
     
     const Order = (await import('../src/models/Order.js')).default;
     const order = await Order.findOne({ userId: user._id });
@@ -482,16 +484,15 @@ describe('Extra Integration Tests for 80%', () => {
 
   it('rider order update', async () => {
     const user = makeUser();
-    const addr = await Address.create({ userId: user._id, title: 'T', formattedAddress: 'A', mobile: 1234567890, location: { type: 'Point', coordinates: [0,0] } });
+    const addr = await Address.create({ userId: user._id, formattedAddress: 'A', mobile: 1234567890, location: { type: 'Point', coordinates: [0,0] } });
     const rest = await Restaurant.create({ ownerId: user._id, name: 'T', autoLocation: { type: 'Point', coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: 'img', isOpen: true });
     
     const Order = (await import('../src/models/Order.js')).default;
     const order = await Order.create({ 
       userId: user._id, 
-      restaurantId: rest._id, 
-      deliveryLocation: { type: 'Point', coordinates: [0,0] },
-      deliveryAddress: { mobile: 1234567890, fromattedAddress: 'A', location: { coordinates: [0,0] } },
-      addressId: addr._id,
+      restaurantId: String(rest._id),
+      deliveryAddress: { mobile: 1234567890, fromattedAddress: 'A', latitude: 0, longitude: 0 },
+      addressId: String(addr._id),
       distance: 1,
       riderAmount: 1,
       restaurantName: 'T',
@@ -510,7 +511,7 @@ describe('Extra Integration Tests for 80%', () => {
   it('cart operations', async () => {
     const user = makeUser();
     const rest = await Restaurant.create({ ownerId: user._id, name: 'T', autoLocation: { type: 'Point', coordinates: [0,0] }, isVerified: true, phone: 1234567890, image: 'img', isOpen: true });
-    const item = await MenuItems.create({ restaurantId: rest._id, name: 'I', price: 10, type: 'veg', image: 'img' });
+    const item = await MenuItems.create({ restaurantId: rest._id, name: 'I', price: 10, image: 'img' });
     
     await request(app).post('/api/cart/add').set(authHeader(user)).send({ restaurantId: rest._id, itemId: item._id });
     await request(app).put('/api/cart/inc').set(authHeader(user)).send({ itemId: item._id });

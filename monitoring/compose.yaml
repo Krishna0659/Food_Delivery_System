@@ -1,0 +1,16 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_GRAFANA:?generate a disposable dashboard password}
+    volumes:
+      - ./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/foodflow.yml:ro
+      - ./monitoring/provider.yml:/etc/grafana/provisioning/dashboards/foodflow.yml:ro
+      - ./monitoring/foodflow.json:/etc/grafana/boards/foodflow.json:ro
+    ports: ["127.0.0.1:3000:3000"]

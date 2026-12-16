@@ -18,11 +18,15 @@ export const options = { ...profiles[profile], summaryTrendStats:["med","p(95)",
   systemTags:["name","status","method","scenario","expected_response"],
   thresholds:{business_failed:["rate<0.01"],business_success:["count>0"],checks:["rate==1"],
     http_req_failed:["rate==0"],workflow_ms:["p(95)<5000"]} };
+const operations = {};
+for (const name of ["search","cart","cart_add","create","init","verify","assignment","delivery"])
+  operations[name]=new Trend(name+"_ms",true);
 function call(name,method,path,token,body,validate,extra={}) {
   const res = http.request(method,"http://gateway/api/"+path,body?JSON.stringify(body):null,{
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...extra},
     tags:{name},timeout:"8s",redirects:0});
-  if (!check(res,{[name]:r=>r.status===200 && validate(r.json())})) fail(name);
+  if(operations[name]) operations[name].add(res.timings.duration);
+  if (!check(res,{[name]:r=>r.status===200 && validate(r.json())})) fail(name+" status="+res.status);
   return res.json();
 }
 export default function () {

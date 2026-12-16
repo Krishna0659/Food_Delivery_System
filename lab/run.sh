@@ -14,19 +14,32 @@ dc up -d --build --scale restaurant="${REPLICAS:-1}" --wait --wait-timeout 180 |
 dc exec -T --index 1 restaurant node seed.mjs "${VUS:-1}"
 dc exec -T --index 1 restaurant cat /tmp/fixtures.json >"$tmp/fixtures.json"
 cp k6-load-test.js "$tmp/test.js"
+(
+  for i in {1..12}; do
+    sleep 5
+    docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' $(dc ps -q)
+    dc exec -T rabbit rabbitmqctl -q list_queues name messages_ready messages_unacknowledged
+  done
+) &
+sampler=$!
+set +e
 docker run --rm --user "$(id -u):$(id -g)" --network foodflow-lab_default \
   -e PROFILE="${PROFILE:-smoke}" -e VUS="${VUS:-1}" -v "$tmp:/work:ro" \
   grafana/k6:1.2.3 run /work/test.js
+result=$?
+set -e
+kill "$sampler" 2>/dev/null || true
+wait "$sampler" 2>/dev/null || true
 docker stats --no-stream $(dc ps -q)
 for i in {1..30}; do
   if dc exec -T mongo mongosh --quiet foodflow_test --eval '
     const count=db.receipts.countDocuments();
     const sent=db.getCollection("outboxes").countDocuments({sent:{$exists:true}});
     printjson({count,sent});
-    quit(count>0 && db.receipts.countDocuments({applied:null})===0 &&
+    quit(count>0 && sent===count*12 && db.receipts.countDocuments({applied:null})===0 &&
       db.getCollection("outboxes").countDocuments({sent:null})===0 &&
       db.orders.countDocuments({settling:false,status:"delivered",paymentStatus:"paid"})===count ? 0 : 1)
-  '; then exit 0; fi
+  '; then exit "$result"; fi
   sleep 1
 done
 exit 1

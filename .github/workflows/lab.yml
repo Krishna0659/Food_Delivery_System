@@ -6,7 +6,15 @@ on:
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
-  smoke:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        replicas: [1, 2]
+    env:
+      PROFILE: baseline
+      VUS: 10
+      REPLICAS: ${{ matrix.replicas }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

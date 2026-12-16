@@ -1,0 +1,15 @@
+groups:
+  - name: foodflow
+    rules:
+      - alert: OutboxStalled
+        expr: outbox_oldest_seconds > 60
+        for: 2m
+      - alert: ManualReplayRequired
+        expr: outbox_dead > 0 or rabbitmq_queue_messages{queue=~".*dlq"} > 0
+        for: 30s
+      - alert: PoolBusy
+        expr: db_pool_checked_out / db_pool_max > 0.85
+        for: 5m
+      - alert: RequestFailures
+        expr: rate(http_errors_total[5m]) / rate(http_requests_total[5m]) > 0.01
+        for: 5m

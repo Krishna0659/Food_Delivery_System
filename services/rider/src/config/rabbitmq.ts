@@ -11,6 +11,7 @@ export interface Event {
 
 let active: amqp.ConfirmChannel | undefined;
 let stopping = false;
+export const brokerStats = { retries: 0, dead: 0 };
 let inflight = 0;
 let close = async () => {};
 const returns = new Set<string>();
@@ -26,7 +27,8 @@ export async function publish(queue: string, event: Event, attempt = 0) {
       reject(Error("confirm deadline"));
     }, 5000);
     try {
-      ch.sendToQueue(queue, Buffer.from(JSON.stringify(event)), {
+      const dead = queue.endsWith(".dlq");
+      ch.publish(dead ? queue.slice(0,-4) + ".dead" : "", dead ? "dead" : queue, Buffer.from(JSON.stringify(event)), {
         persistent: true, mandatory: true, messageId: key,
         correlationId: event.correlationId, headers: { attempt },
       }, (err: unknown) => {
@@ -80,6 +82,7 @@ export async function connectRabbitMQ(queue: string, handler: (event: Event) => 
           } catch {
             const delay = delays[attempt];
             const retry = event?.version === 1 && event.id && event.data?.orderId && delay;
+            if (retry) brokerStats.retries++; else brokerStats.dead++;
             console.info(JSON.stringify({ action: retry ? "retry" : "dead", queue, attempt }));
             if (retry && event) {
               await new Promise(r => setTimeout(r, Math.random() * 300));
@@ -101,6 +104,7 @@ export async function connectRabbitMQ(queue: string, handler: (event: Event) => 
         for (let i = 0; inflight && i < 100; i++) await new Promise(r => setTimeout(r, 100));
         done();
       };
+      if (stopping) done();
       await disconnected;
     } catch { console.warn(JSON.stringify({ action: "broker_reconnect" })); }
     finally {

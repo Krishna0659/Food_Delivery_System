@@ -9,6 +9,7 @@ const schema = new Schema({
   lease: String, sent: Date, dead: Boolean,
 }, { timestamps: true });
 schema.index({ next: 1 });
+schema.index({ sent: 1, dead: 1, createdAt: 1 });
 export const Outbox = mongoose.model("Outbox", schema);
 
 export async function enqueue(session: ClientSession, destination: string, type: string,
