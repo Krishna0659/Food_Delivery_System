@@ -82,6 +82,10 @@ jobs:
           CLOUD_SECRET_KEY: test_cloud_secret
         run: npx jest --detectOpenHandles --config jest.config.cjs --coverage --coverageReporters=text --coverageReporters=lcov --runInBand 2>&1
 
+      - name: Verify process crashes and pool pressure
+        if: matrix.service == 'restaurant'
+        working-directory: services/restaurant
+        run: timeout 70 node tests/crash.mjs
       - name: Scan production dependencies
         if: always()
         working-directory: services/${{ matrix.service }}
